@@ -1,0 +1,2 @@
+- <MY.Note>
+- SQLite wrapper for notes.db

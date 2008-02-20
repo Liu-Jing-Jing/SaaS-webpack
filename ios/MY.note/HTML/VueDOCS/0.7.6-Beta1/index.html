@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>vue.js</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <link href='http://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600,400italic|Source+Code+Pro' rel='stylesheet' type='text/css'>
+        <link rel="icon" href="/images/logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="/css/index.css" type="text/css">
+        <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-46852172-1', 'vuejs.org');
+  ga('send', 'pageview');
+</script>
+    </head>
+    <body>
+        <div id="header">
+    <a id="logo" href="/">
+                <span>Vue 0.7 | Learning Material</span>
+    </a>
+    <ul id="nav">
+        <li><a href="/guide/" class="nav-link">Guide</a></li>
+        <li><a href="/api/" class="nav-link">API Reference</a></li>
+        <li><a href="/examples/" class="nav-link">Examples</a></li>
+        <li><a href="https://github.com/vuejs/vue" target="_blank" class="nav-link">GitHub</a></li>
+    </ul>
+</div>
+        
+            <div id="hero">
+    <h1>Simple, Fast and Composable MVVM</h1>
+    <p>Vue.js is still under development so the API might change.</p>
+    <p>
+        <a href="/guide/#Installation" class="button">Get Vue.js v0.7.5</a>
+        <a href="https://raw2.github.com/vuejs/vue" target="_blank" class="button">Source on GitHub</a>
+    </p>
+</div>
+<div id="features">
+    <div class="feat">
+        <h2>Simple</h2>
+        <p>Write some HTML, grab some JSON, create a ViewModel, that's it.</p>
+    </div>
+    <div class="feat">
+        <h2>Fast</h2>
+        <p>Precise async batch DOM updates. Check out the <a href="/perf/">benchmark</a>.</p>
+    </div>
+    <div class="feat">
+        <h2>Composable</h2>
+        <p><span class="icon composable"></span></p>
+        <p>Nestable ViewModels with inheritable data and solid event system.</p>
+    </div>
+    <div class="feat">
+        <h2>Compact</h2>
+        <p>10.7kb minified and gzipped, no dependency.</p>
+    </div>
+    <div class="feat">
+        <h2>Powerful</h2>
+        <p>Expressions and Computed Properties with auto dependency tracking and more.</p>
+    </div>
+    <div class="feat">
+        <h2>Module Friendly</h2>
+        <p><img src="/images/modules.png" style="height:80px"></p>
+        <p>Component, Browserify or Bower - leverage your favorite eco system!</p>
+    </div>
+</div>
+        
+        <div id="main">
+            
+<div class="content">
+    <h2 id="Quick_Example">Quick Example</h2>
+<p><strong>HTML</strong></p>
+<figure class="highlight lang-html"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+</pre></td><td class="code"><pre><span class="tag">&lt;<span class="title">div</span> <span class="attribute">id</span>=<span class="value">"app"</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">h1</span>&gt;</span>&#123;&#123;title&#125;&#125;<span class="tag">&lt;/<span class="title">h1</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">ul</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">li</span> <span class="attribute">v-repeat</span>=<span class="value">"todos"</span> <span class="attribute">class</span>=<span class="value">"&#123;&#123;done ? 'done' : ''&#125;&#125;"</span>&gt;</span>
+            &#123;&#123;content&#125;&#125;
+        <span class="tag">&lt;/<span class="title">li</span>&gt;</span>
+    <span class="tag">&lt;/<span class="title">ul</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">div</span>&gt;</span>
+</pre></td></tr></table></figure>
+
+<p><strong>JavaScript</strong></p>
+<figure class="highlight lang-js"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+</pre></td><td class="code"><pre><span class="keyword">var</span> demo = <span class="keyword">new</span> Vue({
+    el: <span class="string">'#demo'</span>,
+    data: {
+        title: <span class="string">'Todos'</span>,
+        todos: [
+            {
+                done: <span class="literal">true</span>,
+                content: <span class="string">'Learn JavaScript'</span>
+            },
+            {
+                done: <span class="literal">false</span>,
+                content: <span class="string">'Learn vue.js'</span>
+            }
+        ]
+    }
+})
+</pre></td></tr></table></figure>
+
+<p><strong>Result</strong></p>
+<p><div id="demo"><h1>&#123;&#123;title&#125;&#125;</h1><ul><li v-repeat="todos" class="&#123;&#123;done ? 'done' : ''&#125;&#125;">&#123;&#123;content&#125;&#125;</li></ul></div></p>
+<script src="/js/vue.min.js"></script>
+<script>
+var demo = new Vue({
+    el: '#demo',
+    data: {
+        title: 'Todos',
+        todos: [
+            {
+                done: true,
+                content: 'Learn JavaScript'
+            },
+            {
+                done: false,
+                content: 'Learn vue.js'
+            }
+        ]
+    }
+})
+</script>
+
+<p>Now open your console and play with <code>demo</code> - for example, change <code>demo.title</code>, push a new object into <code>demo.todos</code>, or toggle a todo’s <code>done</code> state.</p>
+<p id="learn-more"><a class="button" href="/guide/getting-started.html">Learn More</a></p>
+</div>
+        </div>
+        <script>
+            var main = document.getElementById('main'),
+                doc = document.documentElement,
+                body = document.body
+            if (document.querySelector('.sidebar')) {
+                window.addEventListener('scroll', function () {
+                    var top = doc && doc.scrollTop || body.scrollTop
+                    if (top > 94) {
+                        main.className = 'fix-sidebar'
+                    } else {
+                        main.className = ''
+                    }
+                })
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Directives - vue.js</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <link href='http://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600,400italic|Source+Code+Pro' rel='stylesheet' type='text/css'>
+        <link rel="icon" href="/images/logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="/css/page.css" type="text/css">
+        <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-46852172-1', 'vuejs.org');
+  ga('send', 'pageview');
+</script>
+    </head>
+    <body>
+        <div id="header">
+    <a id="logo" href="/">
+        <img src="/images/logo.png">
+        <span>vue.js</span>
+    </a>
+    <ul id="nav">
+        <li><a href="/guide/" class="nav-link">Guide</a></li>
+        <li><a href="/api/" class="nav-link current">API Reference</a></li>
+        <li><a href="/examples/" class="nav-link">Examples</a></li>
+        <li><a href="https://github.com/vuejs/vue" target="_blank" class="nav-link">GitHub</a></li>
+    </ul>
+</div>
+        
+        <div id="main">
+            
+    <div class="sidebar">
+    <h2>Api</h2>
+    <ul>
+    
+        <li><a href="/api/index.html" class="sidebar-link">Class: Vue</a></li>
+    
+        <li><a href="/api/instantiation-options.html" class="sidebar-link">Instantiation Options</a></li>
+    
+        <li><a href="/api/instance-properties.html" class="sidebar-link">Instance Properties</a></li>
+    
+        <li><a href="/api/instance-methods.html" class="sidebar-link">Instance Methods</a></li>
+    
+        <li><a href="/api/global-methods.html" class="sidebar-link">Global Methods</a></li>
+    
+        <li><a href="/api/directives.html" class="sidebar-link current">Directives</a></li>
+    
+        <li><a href="/api/filters.html" class="sidebar-link">Filters</a></li>
+    
+    </ul>
+</div>
+
+<div class="content with-sidebar">
+    <h1 id="Directives">Directives</h1>
+<h3 id="v-text">v-text</h3>
+<p>Updates the element’s <code>textContent</code>.</p>
+<p>Internally, &#123;&#123; Mustache &#125;&#125; interpolations are also compiled as a <code>v-text</code> direcitve on a textNode.</p>
+<h3 id="v-html">v-html</h3>
+<p>Updates the element’s <code>innerHTML</code>. Use with caution and avoid binding this to a user-supplied value.</p>
+<h3 id="v-show">v-show</h3>
+<ul>
+<li>This directive can trigger transitions.</li>
+</ul>
+<p>Set the element’s display to <code>none</code> or its original value, depending on the truthy-ness of the binding’s value.</p>
+<h3 id="v-class">v-class</h3>
+<ul>
+<li>This directive takes an optional argument.</li>
+</ul>
+<p>If no argument is provided, it will add the binding’s value to the element’s classList, and update the class as the value changes.</p>
+<p>If a directive argument is provided, the argument will be the class to be toggled depending on the binding value’s truthy-ness. Combined with multiple clauses this can be pretty useful:</p>
+<figure class="highlight lang-html"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+</pre></td><td class="code"><pre><span class="tag">&lt;<span class="title">span</span> <span class="attribute">v-class</span>=<span class="value">"
+    red    : hasError,
+    bold   : isImportant,
+    hidden : isHidden
+"</span>&gt;</span><span class="tag">&lt;/<span class="title">span</span>&gt;</span>
+</pre></td></tr></table></figure>
+
+<h3 id="v-attr">v-attr</h3>
+<ul>
+<li>This directive requires exactly one argument.</li>
+</ul>
+<p>Updates the element’s given attribute (indicated by the argument).</p>
+<p>Internally, &#123;&#123; Mustache &#125;&#125; interpolations inside attributes are compiled into computed <code>v-attr</code> directives. One special case you might want to use this instead of interpolation is when setting the <code>src</code> attribute on <code>&lt;img&gt;</code> nodes. If you use interpolation for <code>src</code> and the node is inserted into the DOM before being compiled, the browser will make a failed http request trying to fetch the image.</p>
+<h3 id="v-on">v-on</h3>
+<ul>
+<li>This directive requires exactly one argument.</li>
+</ul>
+<h3 id="v-if">v-if</h3>
+<ul>
+<li>This directive can trigger transitions.</li>
+</ul>
+<h3 id="v-model">v-model</h3>
+<ul>
+<li>This directive can only be used on INPUT, SELECT, TEXTAREA and elements with <code>contenteditable</code> attribute.</li>
+</ul>
+<h3 id="v-repeat">v-repeat</h3>
+<ul>
+<li>This directive requires the value to be Array or falsy.</li>
+<li>This directive can trigger transitions.</li>
+</ul>
+<h3 id="v-with">v-with</h3>
+<ul>
+<li>This directive requires the value to be an Object or falsy.</li>
+</ul>
+<h3 id="v-component">v-component</h3>
+<ul>
+<li>This directive takes a registered asset id.</li>
+</ul>
+<h3 id="v-component-id">v-component-id</h3>
+<ul>
+<li>This directive takes a registered asset id.</li>
+</ul>
+<h3 id="v-transition">v-transition</h3>
+<ul>
+<li>This directive takes a registered asset id.</li>
+</ul>
+<h3 id="v-partial">v-partial</h3>
+<ul>
+<li>This directive takes a registered asset id.</li>
+</ul>
+<h3 id="v-pre">v-pre</h3>
+<ul>
+<li>This directive is an empty direcitve (it doesn’t need a keypath or expression)</li>
+</ul>
+
+</div>
+        </div>
+        <script>
+            var main = document.getElementById('main'),
+                doc = document.documentElement,
+                body = document.body
+            if (document.querySelector('.sidebar')) {
+                window.addEventListener('scroll', function () {
+                    var top = doc && doc.scrollTop || body.scrollTop
+                    if (top > 94) {
+                        main.className = 'fix-sidebar'
+                    } else {
+                        main.className = ''
+                    }
+                })
+            }
+        </script>
+    </body>
+</html>
