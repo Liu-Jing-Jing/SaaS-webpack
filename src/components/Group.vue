@@ -11,8 +11,8 @@
 import GroupTitle from './Group-title'
 export default {
 	components: {
-    	GroupTitle
-  	},
+    GroupTitle
+  },
 	props: {
 		title: String
 	}

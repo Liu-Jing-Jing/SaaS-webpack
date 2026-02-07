@@ -21,9 +21,9 @@ export default {
 		}
 	},
 	methods: {
-		click: function(){
-			if(!this.disabled){
-				this.$dispatch('click');
+		click: function () {
+			if (!this.disabled) {
+				this.$dispatch('click')
 			}
 		}
 	}

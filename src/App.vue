@@ -20,7 +20,7 @@
         <div class="weui_cell_hd weui_cell_primary">Other element</div>
         <div class="weui_cell_ft">
           <input class="weui_switch" type="checkbox"/>
-        </div> 
+        </div>
       </div>
     </group>
     <br/>
@@ -59,14 +59,14 @@
 </template>
 
 <script>
-import Hello from "./components/Hello";
-import Number from "./components/Number";
-import Selector from "./components/Select";
-import Group from "./components/Group";
-import Btn from "./components/Button";
-import Tip from "./components/tip";
-import Boolean from "./components/Boolean";
-import GroupTitle from "./components/Group-title";
+import Hello from './components/Hello'
+import Number from './components/Number'
+import Selector from './components/Select'
+import Group from './components/Group'
+import Btn from './components/Button'
+import Tip from './components/tip'
+import Boolean from './components/Boolean'
+import GroupTitle from './components/Group-title'
 
 export default {
   components: {
@@ -77,32 +77,32 @@ export default {
     Btn,
     Tip,
     Boolean,
-    GroupTitle,
+    GroupTitle
   },
   data: function () {
     return {
       list: [
-        { text: "广东", value: "gd" },
-        { text: "广西", value: "gx" },
+        { text: '广东', value: 'gd' },
+        { text: '广西', value: 'gx' }
       ],
-      selected1: "广西",
-      value1: "",
-      submit001: "click me",
-      disable001: false,
-    };
+      selected1: '广西',
+      value1: '',
+      submit001: 'click me',
+      disable001: false
+    }
   },
   methods: {
     change: function (value) {
-      console.log("change:", value, "parent value:", this.selected1);
-      console.log("parent value1", this.value1);
-      this.selected1 = value;
+      console.log('change:', value, 'parent value:', this.selected1)
+      console.log('parent value1', this.value1)
+      this.selected1 = value
     },
     processButton001: function () {
-      this.submit001 = "processing";
-      this.disable001 = true;
-    },
-  },
-};
+      this.submit001 = 'processing'
+      this.disable001 = true
+    }
+  }
+}
 </script>
 
 <style>

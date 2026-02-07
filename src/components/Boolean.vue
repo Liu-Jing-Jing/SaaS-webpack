@@ -16,17 +16,17 @@ export default {
 		},
 		disabled: {
 			type: Boolean,
-			default: false,
+			default: false
 		},
 		value: {
 			type: Boolean
 		}
 	},
-	ready: function(){
-		console.log('ready');
+	ready: function () {
+		console.log('ready')
 	},
-	watch :{
-		value: function(newVal){
+  watch: {
+		value: function (newVal) {
 			console.log(newVal)
 		}
 	}
