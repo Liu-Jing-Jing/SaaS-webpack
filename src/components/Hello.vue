@@ -1,9 +1,6 @@
 <template>
   <div class="hello">
     <h1>{{ msg }}</h1>
-    <button @click="handle">Click Me</button>
-    <label for="name">name</label>
-    <input type="text" v-model="msg">
   </div>
 </template>
 
@@ -11,19 +8,12 @@
 export default {
   data () {
     return {
+      // note: changing this line won't causes changes
+      // with hot-reload because the reloaded component
+      // preserves its current state and we are modifying
+      // its initial state.
       msg: 'Hello World!'
-    }
-  },
-  methods: {
-    handle () {
-      alert('show')
     }
   }
 }
 </script>
-
-<style>
-.hello {
-  text-align: center;
-}
-</style>
