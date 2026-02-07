@@ -9,17 +9,17 @@ export default {
   },
   computed: {
     dirty: function () {
-      return !this.prisine;
+      return !this.prisine
     },
     untouched: function () {
       return !this.touched
-    },
+    }
   },
   watch: {
     value: function (newVal) {
       if (this.prisine === true) {
         this.prisine = false
       }
-    },
+    }
   }
 }

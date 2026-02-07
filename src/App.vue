@@ -67,7 +67,13 @@
   <radio title="fill mode with custom placeholder and label" :fill_mode=true fill_label="Other" fill_placeholder="填写其他的哦" :options="radio001" @change="change"></radio>
   <br>
   <br>
-  
+  <checklist title="default checklist" :options="commonList" :value.sync="checklist001" @change="change"></checklist>
+
+  <checklist title="preselect China and Japan" :options="commonList" :value.sync="checklist002" @change="change"></checklist>
+
+  <checklist title="set max=2" :options="commonList" :value.sync="checklist003" :max=2 @change="change"></checklist>
+
+  <checklist title="set required=false and no min-error will show" :options="commonList" :value.sync="checklist004" :max=2 :required=false @change="change"></checklist>
 </template>
 
 <script>
@@ -106,7 +112,15 @@ export default {
       selected1: '广西',
       value1: '',
       submit001: 'click me',
-      disable001: false
+      disable001: false,
+      radio001: ['China', 'Japan'],
+      radio001Value: 'China',
+      radio002Value: 'Japan',
+      commonList: ['China', 'Japan', 'America'],
+      checklist001: [],
+      checklist002: ['China', 'Japan'],
+      checklist003: ['China', 'Japan'],
+      checklist004: []
     }
   },
   methods: {

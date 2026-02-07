@@ -2,7 +2,7 @@
   <div class="wrapper">
     <div class="weui_cells_title">
       {{ title
-      }}<span v-show="!valid" style="color: #e64340; padding-left: 0.3em">{{
+      }}<span v-show="!valid && dirty" style="color: #e64340; padding-left: 0.3em">{{
         error
       }}</span>
     </div>
@@ -32,11 +32,18 @@
 </template>
 
 <script>
+import Base from '../lib/base'
 export default {
+  mixins: [Base],
   props: {
     title: {
       type: String,
       required: true
+    },
+    required: {
+      type: Boolean,
+      required: false,
+      default: true
     },
     options: {
       type: Array,
@@ -65,6 +72,10 @@ export default {
       }
     } else {
       this.max = total
+    }
+
+    if (!this.required) {
+        this.min = 0
     }
 
     if (this.min) {
