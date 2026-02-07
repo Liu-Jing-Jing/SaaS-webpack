@@ -5,8 +5,8 @@
       <label
         class="weui_cell weui_check_label"
         for="radio_{{uuid}}_{{index}}"
-        :key="index"
         v-for="(index, one) in options"
+        :key="index"
       >
         <div class="weui_cell_bd weui_cell_primary">
           <p>{{ one }}</p>
@@ -22,14 +22,43 @@
           <span class="weui_icon_checked"></span>
         </div>
       </label>
+      <div class="weui_cell" v-show="fill_mode">
+        <div class="weui_cell_hd">
+          <label for="" class="weui_label">{{ fill_label }}</label>
+        </div>
+        <div class="weui_cell_bd weui_cell_primary">
+          <input
+            class="weui_input needsclick"
+            type="text"
+            v-model="fillValue"
+            placeholder="{{fill_placeholder}}"
+            @blur="isFocus = false"
+            @focus="onFocus()"
+          />
+        </div>
+        <div class="weui_cell_ft" v-show="value === '' && !isFocus">
+          <i class="weui_icon_warn"></i>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+
+function contains (a, obj) {
+  var i = a.length
+  while (i--) {
+    if (a[i] === obj) {
+      return true
+    }
+  }
+  return false
+}
+
 export default {
   ready () {
-    console.log('ready')
+    console.log('radio-component')
   },
   props: {
     title: {
@@ -42,21 +71,50 @@ export default {
     },
     value: {
       type: String,
-      required: false
+      required: false,
+      twoWay: true
+    },
+    fill_mode: {
+      type: Boolean,
+      required: false,
+      default: false
+    },
+    fill_placeholder: {
+      type: String,
+      required: false,
+      default: '其他'
+    },
+    fill_label: {
+      type: String,
+      required: false,
+      default: '其他'
+    }
+  },
+  methods: {
+    onFocus: function () {
+      this.value = this.fillValue || ''
+      this.isFocus = true
     }
   },
   watch: {
-    value: function (newVal) {
+    value (newVal) {
+      var isOption = contains(this.options, newVal)
+      if (newVal !== '' && isOption) {
+        this.fillValue = ''
+      }
       this.$dispatch('change', newVal)
+    },
+    fillValue (newVal) {
+      if (this.fill_mode && this.isFocus) {
+        this.value = newVal
+      }
     }
   },
   data () {
     return {
-      // note: changing this line won't causes changes
-      // with hot-reload because the reloaded component
-      // preserves its current state and we are modifying
-      // its initial state.
-      uuid: Math.random().toString(36).substring(3, 8)
+      uuid: Math.random().toString(36).substring(3, 8),
+      fillValue: '',
+      isFocus: false
     }
   }
 }
