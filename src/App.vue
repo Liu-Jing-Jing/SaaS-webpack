@@ -56,6 +56,18 @@
   <number description="Default" title="Number"></number>
   <tip align="center">I am a tip align center.</tip>
   
+  <br>
+  <br>
+  <dev-tip>单选不需要使用 group</dev-tip>
+  <radio title="default" :options="radio001" @change="change"></radio>
+  <radio title="preselect 'China'" :options="radio001" value="China"></radio>
+
+  <radio :title="'fill mode value is '+radio001Value" :fill_mode=true :options="radio001" :value.sync="radio001Value" @change="change"></radio>
+
+  <radio title="fill mode with custom placeholder and label" :fill_mode=true fill_label="Other" fill_placeholder="填写其他的哦" :options="radio001" @change="change"></radio>
+  <br>
+  <br>
+  
 </template>
 
 <script>
@@ -67,16 +79,20 @@ import Btn from './components/Button'
 import Tip from './components/tip'
 import Boolean from './components/Boolean'
 import GroupTitle from './components/Group-title'
+import DevTip from './components/Dev-tip'
+import Radio from './components/Radio'
 
 export default {
   components: {
     Hello,
+    Radio,
     Number,
     Selector,
     Group,
     Btn,
     Tip,
     Boolean,
+    DevTip,
     GroupTitle
   },
   data: function () {

@@ -5,6 +5,7 @@
       <label
         class="weui_cell weui_check_label"
         for="radio_{{uuid}}_{{index}}"
+        :key="index"
         v-for="(index, one) in options"
       >
         <div class="weui_cell_bd weui_cell_primary">
@@ -27,7 +28,7 @@
 
 <script>
 export default {
-  ready() {
+  ready () {
     console.log('ready')
   },
   props: {
@@ -49,14 +50,14 @@ export default {
       this.$dispatch('change', newVal)
     }
   },
-  data() {
+  data () {
     return {
       // note: changing this line won't causes changes
       // with hot-reload because the reloaded component
       // preserves its current state and we are modifying
       // its initial state.
       uuid: Math.random().toString(36).substring(3, 8)
-    };
-  },
-};
+    }
+  }
+}
 </script>
