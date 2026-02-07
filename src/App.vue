@@ -81,6 +81,7 @@ import Boolean from './components/Boolean'
 import GroupTitle from './components/Group-title'
 import DevTip from './components/Dev-tip'
 import Radio from './components/Radio'
+import Checklist from './components/Checklist'
 
 export default {
   components: {
@@ -93,7 +94,8 @@ export default {
     Tip,
     Boolean,
     DevTip,
-    GroupTitle
+    GroupTitle,
+    Checklist
   },
   data: function () {
     return {
