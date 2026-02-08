@@ -3,7 +3,13 @@
     <!-- Element UI Components -->
     <div style="padding: 20px;">
       <h3>Element UI Components</h3>
-      
+      <div style="margin-bottom: 20px;">
+        <el-table :data="gridData" :stripe="true">
+          <el-table-column property="date" label="日期"></el-table-column>
+          <el-table-column property="name" label="姓名"></el-table-column>
+          <el-table-column property="address" label="地址"></el-table-column>
+        </el-table>
+      </div>
       <div style="margin-bottom: 20px;">
         <label>Button:</label>
         <el-button title="test" @click="handleClick">默认按钮</el-button>
@@ -76,7 +82,7 @@
   <br/>
   <group-title>types: default, primary, warn</group-title>
   <btn>submit</btn>
-  <btn type="primary">primary</btn>
+  <btn type="primary">Primary</btn>
   <btn type="warn">Delete</btn>
   <group-title>disabled</group-title>
   <btn :disabled=true>disable submit</btn>
@@ -156,6 +162,28 @@ export default {
       list: [
         { text: '广东', value: 'gd' },
         { text: '广西', value: 'gx' }
+      ],
+      gridData: [
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-04',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-01',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-03',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        }
       ],
       selected1: '广西',
       value1: '',
