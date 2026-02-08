@@ -132,3 +132,9 @@ export default {
   }
 }
 </script>
+
+<style lang="css">
+  .wrapper {
+    user-select: none;
+  }
+</style>
