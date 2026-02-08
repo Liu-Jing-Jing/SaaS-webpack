@@ -1,5 +1,9 @@
 import Vue from './vue-lite'
 import App from './App'
+
+// 开启 Vue debug 模式
+// Vue.config.debug = true
+
 import ElementUI from 'element-ui' // 全局引入
 Vue.use(ElementUI)
 // Element UI 按需导入
