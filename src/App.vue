@@ -13,7 +13,7 @@
         <el-button type="danger" @click="handleClick">危险按钮</el-button>
       </div>
 
-      <div style="margin-bottom: 20px;">
+      <div style="margin-bottom: 20px;width:80%">
         <label>Input:</label>
         <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
         <p>输入内容: {{ inputValue }}</p>
