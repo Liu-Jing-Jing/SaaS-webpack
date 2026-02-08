@@ -3,12 +3,11 @@ import App from './App'
 import ElementUI from 'element-ui' // 全局引入
 Vue.use(ElementUI)
 // Element UI 按需导入
-import { Button } from 'element-ui'
-import DatePicker from 'element-ui/lib/date-picker'
+import { Button, Input } from 'element-ui'
 
 // 使用 Element UI
 Vue.component('el-button', Button)
-Vue.component('el-date-picker', DatePicker)
+Vue.component('el-input', Input)
 
 /* eslint-disable no-new */
 
