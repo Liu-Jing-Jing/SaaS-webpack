@@ -6,7 +6,7 @@
       
       <div style="margin-bottom: 20px;">
         <label>Button:</label>
-        <el-button @click="handleClick">默认按钮</el-button>
+        <el-button title="test" @click="handleClick">默认按钮</el-button>
         <el-button type="primary" @click="handleClick">主要按钮</el-button>
         <el-button type="success" @click="handleClick">成功按钮</el-button>
         <el-button type="warning" @click="handleClick">警告按钮</el-button>
@@ -18,16 +18,23 @@
         <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
         <p>输入内容: {{ inputValue }}</p>
       </div>
-
-      <div style="margin-bottom: 20px;">
-        <label>Date Picker:</label>
-        <el-date-picker
-          v-model="dateValue"
-          type="date"
-          placeholder="选择日期">
-        </el-date-picker>
-        <p>选择日期: {{ dateValue }}</p>
-      </div>
+      <el-switch></el-switch>
+      <!-- <el-form :model="numberValidateForm" ref="numberValidateForm" label-width="100px" class="demo-ruleForm">
+        <el-form-item
+          label="年龄"
+          prop="age"
+          :rules="[
+            { required: true, message: '年龄不能为空'},
+            { type: 'number', message: '年龄必须为数字值'}
+          ]"
+        >
+          <el-input type="age" v-model="numberValidateForm.age" auto-complete="off"></el-input>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="submitForm('numberValidateForm')">提交</el-button>
+          <el-button @click="resetForm('numberValidateForm')">重置</el-button>
+        </el-form-item>
+      </el-form> -->
     </div>
 
     <!-- Original Components -->
@@ -140,6 +147,9 @@ export default {
   data: function () {
     return {
       // Element UI 组件数据
+      numberValidateForm: {
+        age: ''
+      },
       inputValue: '',
       dateValue: '',
       // 原有数据
@@ -164,6 +174,19 @@ export default {
     }
   },
   methods: {
+    submitForm: function (formName) {
+      this.$refs[formName].validate(function (valid) {
+        if (valid) {
+          alert('submit!')
+        } else {
+          console.log('error submit!!')
+          return false
+        }
+      })
+    },
+    resetForm: function (formName) {
+      this.$refs[formName].resetFields()
+    },
     handleClick: function () {
       alert('按钮被点击了！')
     },
