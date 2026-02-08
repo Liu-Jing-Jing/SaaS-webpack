@@ -5644,17 +5644,30 @@ var template = Object.freeze({
         }
       }
     },
-
-    handleArray: function handleArray(value) {
-      this.cleanup(value);
-      for (var i = 0, l = value.length; i < l; i++) {
-        if (value[i]) {
-          addClass(this.el, value[i]);
-        }
-      }
-      this.prevKeys = value.slice();
-    },
-
+		handleArray: function (value) {
+			this.cleanup(value)
+			for (var i = 0, l = value.length; i < l; i++) {
+				var item = value[i]
+				if (item) {
+					if (_.isPlainObject(item)) {
+						// 处理对象类型的 class 绑定（兼容 Element UI 0.1.3）
+						var keys = Object.keys(item)
+						for (var j = 0, k = keys.length; j < k; j++) {
+							var key = keys[j]
+							if (item[key]) {
+								addClass(this.el, key)
+							} else {
+								removeClass(this.el, key)
+							}
+						}
+					} else {
+						// 处理字符串类型的 class
+						addClass(this.el, item)
+					}
+				}
+			}
+			this.prevKeys = value.slice()
+		},
     cleanup: function cleanup(value) {
       if (this.prevKeys) {
         var i = this.prevKeys.length;
