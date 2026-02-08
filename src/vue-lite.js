@@ -173,7 +173,7 @@ if (!("classList" in document.documentElement)) {
 }
 
 /*!
- * Vue.js v1.0.0-beta.3
+ * Vue.js v1.0.0-rc.2
  * (c) 2015 Evan You
  * Released under the MIT License.
  */
@@ -258,7 +258,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Mixin global API
 	 */
 
-	extend(Vue, __webpack_require__(12))
+	extend(Vue, __webpack_require__(13))
 
 	/**
 	 * Vue and every constructor that extends Vue has an
@@ -271,9 +271,9 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	Vue.options = {
 	  replace: true,
-	  directives: __webpack_require__(15),
-	  elementDirectives: __webpack_require__(51),
-	  filters: __webpack_require__(54),
+	  directives: __webpack_require__(16),
+	  elementDirectives: __webpack_require__(50),
+	  filters: __webpack_require__(53),
 	  transitions: {},
 	  components: {},
 	  partials: {}
@@ -305,23 +305,22 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Mixin internal instance methods
 	 */
 
+	extend(p, __webpack_require__(55))
 	extend(p, __webpack_require__(56))
 	extend(p, __webpack_require__(57))
-	extend(p, __webpack_require__(58))
-	extend(p, __webpack_require__(61))
-	extend(p, __webpack_require__(63))
+	extend(p, __webpack_require__(60))
+	extend(p, __webpack_require__(62))
 
 	/**
 	 * Mixin public API methods
 	 */
 
+	extend(p, __webpack_require__(63))
 	extend(p, __webpack_require__(64))
 	extend(p, __webpack_require__(65))
 	extend(p, __webpack_require__(66))
-	extend(p, __webpack_require__(67))
-	extend(p, __webpack_require__(68))
 
-	Vue.version = '1.0.0-alpha'
+	Vue.version = '1.0.0-rc.2'
 	module.exports = _.Vue = Vue
 
 
@@ -335,14 +334,78 @@ return /******/ (function(modules) { // webpackBootstrap
 	extend(exports, lang)
 	extend(exports, __webpack_require__(3))
 	extend(exports, __webpack_require__(4))
-	extend(exports, __webpack_require__(9))
 	extend(exports, __webpack_require__(10))
 	extend(exports, __webpack_require__(11))
+	extend(exports, __webpack_require__(12))
 
 
 /***/ },
 /* 2 */
 /***/ function(module, exports) {
+
+	/**
+	 * Set a property on an object. Adds the new property and
+	 * triggers change notification if the property doesn't
+	 * already exist.
+	 *
+	 * @param {Object} obj
+	 * @param {String} key
+	 * @param {*} val
+	 * @public
+	 */
+
+	exports.set = function set (obj, key, val) {
+	  if (obj.hasOwnProperty(key)) {
+	    obj[key] = val
+	    return
+	  }
+	  if (obj._isVue) {
+	    set(obj._data, key, val)
+	    return
+	  }
+	  var ob = obj.__ob__
+	  if (!ob) {
+	    obj[key] = val
+	    return
+	  }
+	  ob.convert(key, val)
+	  ob.notify()
+	  if (ob.vms) {
+	    var i = ob.vms.length
+	    while (i--) {
+	      var vm = ob.vms[i]
+	      vm._proxy(key)
+	      vm._digest()
+	    }
+	  }
+	}
+
+	/**
+	 * Delete a property and trigger change if necessary.
+	 *
+	 * @param {Object} obj
+	 * @param {String} key
+	 */
+
+	exports.delete = function (obj, key) {
+	  if (!obj.hasOwnProperty(key)) {
+	    return
+	  }
+	  delete obj[key]
+	  var ob = obj.__ob__
+	  if (!ob) {
+	    return
+	  }
+	  ob.notify()
+	  if (ob.vms) {
+	    var i = ob.vms.length
+	    while (i--) {
+	      var vm = ob.vms[i]
+	      vm._unproxy(key)
+	      vm._digest()
+	    }
+	  }
+	}
 
 	/**
 	 * Check if an expression is a literal value.
@@ -521,8 +584,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports.extend = function (to, from) {
-	  for (var key in from) {
-	    to[key] = from[key]
+	  var keys = Object.keys(from)
+	  var i = keys.length
+	  while (i--) {
+	    to[keys[i]] = from[keys[i]]
 	  }
 	  return to
 	}
@@ -765,6 +830,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	var _ = __webpack_require__(1)
 	var config = __webpack_require__(5)
+	var transition = __webpack_require__(9)
 
 	/**
 	 * Query an element selector if it's not an element already.
@@ -1075,6 +1141,56 @@ return /******/ (function(modules) { // webpackBootstrap
 	  }
 	}
 
+	/**
+	 * Map a function to a range of nodes .
+	 *
+	 * @param {Node} node
+	 * @param {Node} end
+	 * @param {Function} op
+	 */
+
+	exports.mapNodeRange = function (node, end, op) {
+	  var next
+	  while (node !== end) {
+	    next = node.nextSibling
+	    op(node)
+	    node = next
+	  }
+	  op(end)
+	}
+
+	/**
+	 * Remove a range of nodes with transition, store
+	 * the nodes in a fragment with correct ordering,
+	 * and call callback when done.
+	 *
+	 * @param {Node} start
+	 * @param {Node} end
+	 * @param {Vue} vm
+	 * @param {DocumentFragment} frag
+	 * @param {Function} cb
+	 */
+
+	exports.removeNodeRange = function (start, end, vm, frag, cb) {
+	  var done = false
+	  var removed = 0
+	  var nodes = []
+	  exports.mapNodeRange(start, end, function (node) {
+	    if (node === end) done = true
+	    nodes.push(node)
+	    transition.remove(node, vm, onRemoved)
+	  })
+	  function onRemoved () {
+	    removed++
+	    if (done && removed >= nodes.length) {
+	      for (var i = 0; i < nodes.length; i++) {
+	        frag.appendChild(nodes[i])
+	      }
+	      cb && cb()
+	    }
+	  }
+	}
+
 
 /***/ },
 /* 5 */
@@ -1098,15 +1214,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	   */
 
 	  silent: false,
-
-	  /**
-	   * Whether allow observer to alter data objects'
-	   * __proto__.
-	   *
-	   * @type {Boolean}
-	   */
-
-	  proto: true,
 
 	  /**
 	   * Whether to use async rendering.
@@ -1624,6 +1731,91 @@ return /******/ (function(modules) { // webpackBootstrap
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
+
+	/**
+	 * Append with transition.
+	 *
+	 * @param {Element} el
+	 * @param {Element} target
+	 * @param {Vue} vm
+	 * @param {Function} [cb]
+	 */
+
+	exports.append = function (el, target, vm, cb) {
+	  apply(el, 1, function () {
+	    target.appendChild(el)
+	  }, vm, cb)
+	}
+
+	/**
+	 * InsertBefore with transition.
+	 *
+	 * @param {Element} el
+	 * @param {Element} target
+	 * @param {Vue} vm
+	 * @param {Function} [cb]
+	 */
+
+	exports.before = function (el, target, vm, cb) {
+	  apply(el, 1, function () {
+	    _.before(el, target)
+	  }, vm, cb)
+	}
+
+	/**
+	 * Remove with transition.
+	 *
+	 * @param {Element} el
+	 * @param {Vue} vm
+	 * @param {Function} [cb]
+	 */
+
+	exports.remove = function (el, vm, cb) {
+	  apply(el, -1, function () {
+	    _.remove(el)
+	  }, vm, cb)
+	}
+
+	/**
+	 * Apply transitions with an operation callback.
+	 *
+	 * @param {Element} el
+	 * @param {Number} direction
+	 *                  1: enter
+	 *                 -1: leave
+	 * @param {Function} op - the actual DOM operation
+	 * @param {Vue} vm
+	 * @param {Function} [cb]
+	 */
+
+	var apply = exports.apply = function (el, direction, op, vm, cb) {
+	  var transition = el.__v_trans
+	  if (
+	    !transition ||
+	    // skip if there are no js hooks and CSS transition is
+	    // not supported
+	    (!transition.hooks && !_.transitionEndEvent) ||
+	    // skip transitions for initial compile
+	    !vm._isCompiled ||
+	    // if the vm is being manipulated by a parent directive
+	    // during the parent's compilation phase, skip the
+	    // animation.
+	    (vm.$parent && !vm.$parent._isCompiled)
+	  ) {
+	    op()
+	    if (cb) cb()
+	    return
+	  }
+	  var action = direction > 0 ? 'enter' : 'leave'
+	  transition[action](op, cb)
+	}
+
+
+/***/ },
+/* 10 */
+/***/ function(module, exports, __webpack_require__) {
+
+	var _ = __webpack_require__(1)
 	var config = __webpack_require__(5)
 	var extend = _.extend
 
@@ -1651,7 +1843,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    toVal = to[key]
 	    fromVal = from[key]
 	    if (!to.hasOwnProperty(key)) {
-	      to.$set(key, fromVal)
+	      _.set(to, key, fromVal)
 	    } else if (_.isObject(toVal) && _.isObject(fromVal)) {
 	      mergeData(toVal, fromVal)
 	    }
@@ -1733,6 +1925,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Hooks and param attributes are merged as arrays.
 	 */
 
+	strats.init =
 	strats.created =
 	strats.ready =
 	strats.attached =
@@ -1740,8 +1933,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	strats.beforeCompile =
 	strats.compiled =
 	strats.beforeDestroy =
-	strats.destroyed =
-	strats.props = function (parentVal, childVal) {
+	strats.destroyed = function (parentVal, childVal) {
 	  return childVal
 	    ? parentVal
 	      ? parentVal.concat(childVal)
@@ -1812,11 +2004,13 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Other object hashes.
 	 */
 
+	strats.props =
 	strats.methods =
 	strats.computed = function (parentVal, childVal) {
 	  if (!childVal) return parentVal
 	  if (!parentVal) return childVal
-	  var ret = Object.create(parentVal)
+	  var ret = Object.create(null)
+	  extend(ret, parentVal)
 	  extend(ret, childVal)
 	  return ret
 	}
@@ -1855,8 +2049,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	      }
 	      def = components[key]
 	      if (_.isPlainObject(def)) {
-	        def.id = def.id || key
-	        components[key] = def._Ctor || (def._Ctor = _.Vue.extend(def))
+	        def.name = def.name || key
+	        components[key] = _.Vue.extend(def)
 	      }
 	    }
 	  }
@@ -1871,21 +2065,22 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	function guardProps (options) {
 	  var props = options.props
-	  if (_.isPlainObject(props)) {
-	    options.props = Object.keys(props).map(function (key) {
-	      var val = props[key]
-	      if (!_.isPlainObject(val)) {
-	        val = { type: val }
+	  var i
+	  if (_.isArray(props)) {
+	    options.props = {}
+	    i = props.length
+	    while (i--) {
+	      options.props[props[i]] = null
+	    }
+	  } else if (_.isPlainObject(props)) {
+	    var keys = Object.keys(props)
+	    i = keys.length
+	    while (i--) {
+	      var val = props[keys[i]]
+	      if (typeof val === 'function') {
+	        props[keys[i]] = { type: val }
 	      }
-	      val.name = key
-	      return val
-	    })
-	  } else if (_.isArray(props)) {
-	    options.props = props.map(function (prop) {
-	      return typeof prop === 'string'
-	        ? { name: prop }
-	        : prop
-	    })
+	    }
 	  }
 	}
 
@@ -1904,10 +2099,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	    var asset
 	    while (i--) {
 	      asset = assets[i]
-	      var id = asset.id || (asset.options && asset.options.id)
+	      var id = asset.name || (asset.options && asset.options.name)
 	      if (!id) {
 	        ("development") !== 'production' && _.warn(
-	          'Array-syntax assets must provide an id field.'
+	          'Array-syntax assets must provide a "name" field.'
 	        )
 	      } else {
 	        res[id] = asset
@@ -1965,15 +2160,18 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports.resolveAsset = function resolve (options, type, id) {
-	  var camelizedId = _.camelize(id)
-	  var pascalizedId = camelizedId.charAt(0).toUpperCase() + camelizedId.slice(1)
 	  var assets = options[type]
-	  return assets[id] || assets[camelizedId] || assets[pascalizedId]
+	  var camelizedId
+	  return assets[id] ||
+	    // camelCase ID
+	    assets[camelizedId = _.camelize(id)] ||
+	    // Pascal Case ID
+	    assets[camelizedId.charAt(0).toUpperCase() + camelizedId.slice(1)]
 	}
 
 
 /***/ },
-/* 10 */
+/* 11 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -1999,8 +2197,15 @@ return /******/ (function(modules) { // webpackBootstrap
 	      if (is) {
 	        return is
 	      } else if (true) {
-	        if (tag.indexOf('-') > -1 ||
-	            /HTMLUnknownElement/.test(Object.prototype.toString.call(el))) {
+	        if (
+	          tag.indexOf('-') > -1 ||
+	          (
+	            /HTMLUnknownElement/.test(el.toString()) &&
+	            // Chrome returns unknown for several HTML5 elements.
+	            // https://code.google.com/p/chromium/issues/detail?id=540526
+	            !/^(data|time|rtc|rb)$/.test(tag)
+	          )
+	        ) {
 	          _.warn(
 	            'Unknown custom element: <' + tag + '> - did you ' +
 	            'register the component correctly?'
@@ -2122,7 +2327,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 11 */
+/* 12 */
 /***/ function(module, exports, __webpack_require__) {
 
 	/**
@@ -2175,7 +2380,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 12 */
+/* 13 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -2187,19 +2392,21 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	exports.util = _
 	exports.config = config
+	exports.set = _.set
+	exports.delete = _.delete
 	exports.nextTick = _.nextTick
 
 	/**
 	 * The following are exposed for advanced usage / plugins
 	 */
 
-	exports.compiler = __webpack_require__(13)
-	exports.FragmentFactory = __webpack_require__(20)
+	exports.compiler = __webpack_require__(14)
+	exports.FragmentFactory = __webpack_require__(21)
 	exports.internalDirectives = __webpack_require__(35)
 	exports.parsers = {
 	  path: __webpack_require__(43),
 	  text: __webpack_require__(6),
-	  template: __webpack_require__(18),
+	  template: __webpack_require__(19),
 	  directive: __webpack_require__(8),
 	  expression: __webpack_require__(42)
 	}
@@ -2222,6 +2429,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	exports.extend = function (extendOptions) {
 	  extendOptions = extendOptions || {}
 	  var Super = this
+	  var isFirstExtend = Super.cid === 0
+	  if (isFirstExtend && extendOptions._Ctor) {
+	    return extendOptions._Ctor
+	  }
 	  var name = extendOptions.name || Super.options.name
 	  var Sub = createClass(name || 'VueComponent')
 	  Sub.prototype = Object.create(Super.prototype)
@@ -2242,6 +2453,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	  // enable recursive self-lookup
 	  if (name) {
 	    Sub.options.components[name] = Sub
+	  }
+	  // cache constructor
+	  if (isFirstExtend) {
+	    extendOptions._Ctor = Sub
 	  }
 	  return Sub
 	}
@@ -2316,19 +2531,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	        definition = _.Vue.extend(definition)
 	      }
 	      this.options[type + 's'][id] = definition
+	      return definition
 	    }
 	  }
 	})
-
-
-/***/ },
-/* 13 */
-/***/ function(module, exports, __webpack_require__) {
-
-	var _ = __webpack_require__(1)
-
-	_.extend(exports, __webpack_require__(14))
-	_.extend(exports, __webpack_require__(50))
 
 
 /***/ },
@@ -2336,19 +2542,29 @@ return /******/ (function(modules) { // webpackBootstrap
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var publicDirectives = __webpack_require__(15)
+
+	_.extend(exports, __webpack_require__(15))
+	_.extend(exports, __webpack_require__(49))
+
+
+/***/ },
+/* 15 */
+/***/ function(module, exports, __webpack_require__) {
+
+	var _ = __webpack_require__(1)
+	var publicDirectives = __webpack_require__(16)
 	var internalDirectives = __webpack_require__(35)
-	var compileProps = __webpack_require__(49)
+	var compileProps = __webpack_require__(48)
 	var textParser = __webpack_require__(6)
 	var dirParser = __webpack_require__(8)
-	var templateParser = __webpack_require__(18)
+	var templateParser = __webpack_require__(19)
 	var resolveAsset = _.resolveAsset
 
 	// special binding prefixes
 	var bindRE = /^v-bind:|^:/
 	var onRE = /^v-on:|^@/
-	var literalRE = /\.literal$/
 	var argRE = /:(.*)$/
+	var modifierRE = /\.[^\.]+/g
 	var transitionRE = /^(v-bind:|:)?transition$/
 
 	// terminal directives
@@ -2516,10 +2732,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * @param {Vue} vm
 	 * @param {Element} el
 	 * @param {Object} options
+	 * @param {Object} contextOptions
 	 * @return {Function}
 	 */
 
-	exports.compileRoot = function (el, options) {
+	exports.compileRoot = function (el, options, contextOptions) {
 	  var containerAttrs = options._containerAttrs
 	  var replacerAttrs = options._replacerAttrs
 	  var contextLinkFn, replacerLinkFn
@@ -2531,8 +2748,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	    // compiled separately and linked in different scopes.
 	    if (options._asComponent) {
 	      // 2. container attributes
-	      if (containerAttrs) {
-	        contextLinkFn = compileDirectives(containerAttrs, options)
+	      if (containerAttrs && contextOptions) {
+	        contextLinkFn = compileDirectives(containerAttrs, contextOptions)
 	      }
 	      if (replacerAttrs) {
 	        // 3. replacer attributes
@@ -2542,6 +2759,18 @@ return /******/ (function(modules) { // webpackBootstrap
 	      // non-component, just compile as a normal element.
 	      replacerLinkFn = compileDirectives(el.attributes, options)
 	    }
+	  } else if (("development") !== 'production' && containerAttrs) {
+	    // warn container directives for fragment instances
+	    containerAttrs.forEach(function (attr) {
+	      if (attr.name.indexOf('v-') === 0 || attr.name === 'transition') {
+	        _.warn(
+	          attr.name + ' is ignored on component ' +
+	          '<' + options.el.tagName.toLowerCase() + '> because ' +
+	          'the component is a fragment instance: ' +
+	          'http://vuejs.org/guide/components.html#Fragment_Instance'
+	        )
+	      }
+	    })
 	  }
 
 	  return function rootLinkFn (vm, el, scope) {
@@ -2805,8 +3034,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	    var descriptor = {
 	      name: 'component',
 	      expression: component.id,
-	      literal: !component.dynamic,
-	      def: internalDirectives.component
+	      def: internalDirectives.component,
+	      modifiers: {
+	        literal: !component.dynamic
+	      }
 	    }
 	    var componentLinkFn = function (vm, el, host, scope, frag) {
 	      vm._bindDir(descriptor, el, host, scope, frag)
@@ -2871,6 +3102,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    name: dirName,
 	    expression: parsed.expression,
 	    filters: parsed.filters,
+	    raw: value,
 	    // either an element directive, or if/for
 	    def: def || publicDirectives[dirName]
 	  }
@@ -2892,34 +3124,35 @@ return /******/ (function(modules) { // webpackBootstrap
 	function compileDirectives (attrs, options) {
 	  var i = attrs.length
 	  var dirs = []
-	  var attr, name, raw, value, dirName, arg, dirDef, isLiteral, tokens
+	  var attr, name, value, rawName, rawValue, dirName, arg, modifiers, dirDef, tokens
 	  while (i--) {
 	    attr = attrs[i]
-	    name = attr.name
-	    raw = value = attr.value
+	    name = rawName = attr.name
+	    value = rawValue = attr.value
 	    tokens = textParser.parse(value)
+	    // reset arg
+	    arg = null
+	    // check modifiers
+	    modifiers = parseModifiers(name)
+	    name = name.replace(modifierRE, '')
 
 	    // attribute interpolations
 	    if (tokens) {
 	      value = textParser.tokensToExp(tokens)
-	      pushDir('bind', publicDirectives.bind, {
-	        arg: name,
-	        interp: true
-	      })
+	      arg = name
+	      pushDir('bind', publicDirectives.bind, true)
 	    } else
 
 	    // special attribute: transition
 	    if (transitionRE.test(name)) {
-	      pushDir('transition', internalDirectives.transition, {
-	        literal: !bindRE.test(name)
-	      })
+	      modifiers.literal = !bindRE.test(name)
+	      pushDir('transition', internalDirectives.transition)
 	    } else
 
 	    // event handlers
 	    if (onRE.test(name)) {
-	      pushDir('on', publicDirectives.on, {
-	        arg: name.replace(onRE, '')
-	      })
+	      arg = name.replace(onRE, '')
+	      pushDir('on', publicDirectives.on)
 	    } else
 
 	    // attribute bindings
@@ -2928,19 +3161,13 @@ return /******/ (function(modules) { // webpackBootstrap
 	      if (dirName === 'style' || dirName === 'class') {
 	        pushDir(dirName, internalDirectives[dirName])
 	      } else {
-	        pushDir('bind', publicDirectives.bind, {
-	          arg: dirName
-	        })
+	        arg = dirName
+	        pushDir('bind', publicDirectives.bind)
 	      }
 	    } else
 
 	    // normal directives
 	    if (name.indexOf('v-') === 0) {
-	      // check literal
-	      isLiteral = literalRE.test(name)
-	      if (isLiteral) {
-	        name = name.replace(literalRE, '')
-	      }
 	      // check arg
 	      arg = (arg = name.match(argRE)) && arg[1]
 	      if (arg) {
@@ -2961,14 +3188,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	      }
 
 	      if (dirDef) {
-	        if (!isLiteral && _.isLiteral(value)) {
+	        if (_.isLiteral(value)) {
 	          value = _.stripQuotes(value)
-	          isLiteral = true
+	          modifiers.literal = true
 	        }
-	        pushDir(dirName, dirDef, {
-	          arg: arg,
-	          literal: isLiteral
-	        })
+	        pushDir(dirName, dirDef)
 	      }
 	    }
 	  }
@@ -2978,28 +3202,46 @@ return /******/ (function(modules) { // webpackBootstrap
 	   *
 	   * @param {String} dirName
 	   * @param {Object|Function} def
-	   * @param {Object} [opts]
+	   * @param {Boolean} [interp]
 	   */
 
-	  function pushDir (dirName, def, opts) {
+	  function pushDir (dirName, def, interp) {
 	    var parsed = dirParser.parse(value)
-	    var dir = {
+	    dirs.push({
 	      name: dirName,
-	      attr: name,
-	      raw: raw,
+	      attr: rawName,
+	      raw: rawValue,
 	      def: def,
+	      arg: arg,
+	      modifiers: modifiers,
 	      expression: parsed.expression,
-	      filters: parsed.filters
-	    }
-	    if (opts) {
-	      _.extend(dir, opts)
-	    }
-	    dirs.push(dir)
+	      filters: parsed.filters,
+	      interp: interp
+	    })
 	  }
 
 	  if (dirs.length) {
 	    return makeNodeLinkFn(dirs)
 	  }
+	}
+
+	/**
+	 * Parse modifiers from directive attribute name.
+	 *
+	 * @param {String} name
+	 * @return {Object}
+	 */
+
+	function parseModifiers (name) {
+	  var res = Object.create(null)
+	  var match = name.match(modifierRE)
+	  if (match) {
+	    var i = match.length
+	    while (i--) {
+	      res[match[i].slice(1)] = true
+	    }
+	  }
+	  return res
 	}
 
 	/**
@@ -3021,15 +3263,15 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 15 */
+/* 16 */
 /***/ function(module, exports, __webpack_require__) {
 
 	// text & html
-	exports.text = __webpack_require__(16)
-	exports.html = __webpack_require__(17)
+	exports.text = __webpack_require__(17)
+	exports.html = __webpack_require__(18)
 
 	// logic control
-	exports['for'] = __webpack_require__(19)
+	exports['for'] = __webpack_require__(20)
 	exports['if'] = __webpack_require__(23)
 	exports.show = __webpack_require__(24)
 
@@ -3051,7 +3293,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 16 */
+/* 17 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -3071,11 +3313,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 17 */
+/* 18 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var templateParser = __webpack_require__(18)
+	var templateParser = __webpack_require__(19)
 
 	module.exports = {
 
@@ -3117,7 +3359,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 18 */
+/* 19 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -3411,11 +3653,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 19 */
+/* 20 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var FragmentFactory = __webpack_require__(20)
+	var FragmentFactory = __webpack_require__(21)
 	var isObject = _.isObject
 	var uid = 0
 
@@ -3423,11 +3665,24 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  priority: 2000,
 
+	  params: [
+	    'track-by',
+	    'stagger',
+	    'enter-stagger',
+	    'leave-stagger'
+	  ],
+
 	  bind: function () {
 	    // support "item in items" syntax
 	    var inMatch = this.expression.match(/(.*) in (.*)/)
 	    if (inMatch) {
-	      this.alias = inMatch[1]
+	      var itMatch = inMatch[1].match(/\((.*),(.*)\)/)
+	      if (itMatch) {
+	        this.iterator = itMatch[1].trim()
+	        this.alias = itMatch[2].trim()
+	      } else {
+	        this.alias = inMatch[1].trim()
+	      }
 	      this.expression = inMatch[2]
 	    }
 
@@ -3458,16 +3713,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	    _.replace(this.el, this.end)
 	    _.before(this.start, this.end)
 
-	    // check for trackby param
-	    this.idKey = this.param('track-by')
-
 	    // check ref
 	    this.ref = _.findRef(this.el)
-
-	    // check for transition stagger
-	    var stagger = +this.param('stagger')
-	    this.enterStagger = +this.param('enter-stagger') || stagger
-	    this.leaveStagger = +this.param('leave-stagger') || stagger
 
 	    // cache
 	    this.cache = Object.create(null)
@@ -3477,12 +3724,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	  },
 
 	  update: function (data) {
-	    if (("development") !== 'production' && !_.isArray(data)) {
-	      _.warn(
-	        'v-for pre-converts Objects into Arrays, and ' +
-	        'v-for filters should always return Arrays.'
-	      )
-	    }
 	    this.diff(data)
 	    this.updateRef()
 	    this.updateModel()
@@ -3503,16 +3744,23 @@ return /******/ (function(modules) { // webpackBootstrap
 	   */
 
 	  diff: function (data) {
-	    var idKey = this.idKey
-	    var converted = this.converted
+	    // check if the Array was converted from an Object
+	    var item = data[0]
+	    var convertedFromObject = this.fromObject =
+	      isObject(item) &&
+	      item.hasOwnProperty('$key') &&
+	      item.hasOwnProperty('$value')
+
+	    var trackByKey = this.params.trackBy
 	    var oldFrags = this.frags
 	    var frags = this.frags = new Array(data.length)
 	    var alias = this.alias
+	    var iterator = this.iterator
 	    var start = this.start
 	    var end = this.end
 	    var inDoc = _.inDoc(start)
 	    var init = !oldFrags
-	    var i, l, frag, item, key, value, primitive
+	    var i, l, frag, key, value, primitive
 
 	    // First pass, go through the new Array and fill up
 	    // the new frags array. If a piece of data has a cached
@@ -3520,33 +3768,29 @@ return /******/ (function(modules) { // webpackBootstrap
 	    // instance.
 	    for (i = 0, l = data.length; i < l; i++) {
 	      item = data[i]
-	      key = converted ? item.$key : null
-	      value = converted ? item.$value : item
+	      key = convertedFromObject ? item.$key : null
+	      value = convertedFromObject ? item.$value : item
 	      primitive = !isObject(value)
 	      frag = !init && this.getCachedFrag(value, i, key)
 	      if (frag) { // reusable fragment
-
-	        if (("development") !== 'production' && frag.reused) {
-	          _.warn(
-	            'Duplicate objects found in v-for="' + this.expression + '": ' +
-	            JSON.stringify(value)
-	          )
-	        }
-
 	        frag.reused = true
 	        // update $index
 	        frag.scope.$index = i
 	        // update $key
 	        if (key) {
 	          frag.scope.$key = key
+	          if (iterator) {
+	            frag.scope[iterator] = key
+	          }
 	        }
 	        // update data for track-by, object repeat &
 	        // primitive values.
-	        if (idKey || converted || primitive) {
+	        if (trackByKey || convertedFromObject || primitive) {
 	          frag.scope[alias] = value
 	        }
 	      } else { // new isntance
 	        frag = this.create(value, alias, i, key)
+	        frag.fresh = !init
 	      }
 	      frags[i] = frag
 	      if (init) {
@@ -3568,7 +3812,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	      frag = oldFrags[i]
 	      if (!frag.reused) {
 	        this.deleteCachedFrag(frag)
-	        frag.destroy()
 	        this.remove(frag, removalIndex++, totalRemoved, inDoc)
 	      }
 	    }
@@ -3596,7 +3839,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	        // insert with updated stagger index.
 	        this.insert(frag, insertionIndex++, prevEl, inDoc)
 	      }
-	      frag.reused = false
+	      frag.reused = frag.fresh = false
 	    }
 	  },
 
@@ -3631,6 +3874,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	      // avoid accidental fallback
 	      _.define(scope, '$key', null)
 	    }
+	    if (this.iterator) {
+	      _.defineReactive(scope, this.iterator, key || index)
+	    }
 	    var frag = this.factory.create(host, scope, this._frag)
 	    frag.forId = this.id
 	    this.cacheFrag(value, frag, index, key)
@@ -3646,7 +3892,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    if (!ref) return
 	    var hash = (this._scope || this.vm).$refs
 	    var refs
-	    if (!this.converted) {
+	    if (!this.fromObject) {
 	      refs = this.frags.map(findVmFromFrag)
 	    } else {
 	      refs = {}
@@ -3736,11 +3982,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	    if (inDoc && staggerAmount) {
 	      var op = frag.staggerCb = _.cancellable(function () {
 	        frag.staggerCb = null
-	        frag.remove()
+	        frag.remove(true)
 	      })
 	      setTimeout(op, staggerAmount)
 	    } else {
-	      frag.remove()
+	      frag.remove(true)
 	    }
 	  },
 
@@ -3766,22 +4012,21 @@ return /******/ (function(modules) { // webpackBootstrap
 	   */
 
 	  cacheFrag: function (value, frag, index, key) {
-	    var idKey = this.idKey
+	    var trackByKey = this.params.trackBy
 	    var cache = this.cache
 	    var primitive = !isObject(value)
 	    var id
-	    if (key || idKey || primitive) {
-	      id = idKey
-	        ? idKey === '$index'
+	    if (key || trackByKey || primitive) {
+	      id = trackByKey
+	        ? trackByKey === '$index'
 	          ? index
-	          : value[idKey]
-	        : (key || index)
+	          : value[trackByKey]
+	        : (key || value)
 	      if (!cache[id]) {
 	        cache[id] = frag
-	      } else if (!primitive && idKey !== '$index') {
-	        ("development") !== 'production' && _.warn(
-	          'Duplicate objects with the same track-by key in v-for: ' + id
-	        )
+	      } else if (trackByKey !== '$index') {
+	        ("development") !== 'production' &&
+	        this.warnDuplicate(value)
 	      }
 	    } else {
 	      id = this.id
@@ -3789,10 +4034,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	        if (value[id] === null) {
 	          value[id] = frag
 	        } else {
-	          ("development") !== 'production' && _.warn(
-	            'Duplicate objects found in v-for="' + this.expression + '": ' +
-	            JSON.stringify(value)
-	          )
+	          ("development") !== 'production' &&
+	          this.warnDuplicate(value)
 	        }
 	      } else {
 	        _.define(value, id, frag)
@@ -3811,18 +4054,24 @@ return /******/ (function(modules) { // webpackBootstrap
 	   */
 
 	  getCachedFrag: function (value, index, key) {
-	    var idKey = this.idKey
+	    var trackByKey = this.params.trackBy
 	    var primitive = !isObject(value)
-	    if (key || idKey || primitive) {
-	      var id = idKey
-	        ? idKey === '$index'
+	    var frag
+	    if (key || trackByKey || primitive) {
+	      var id = trackByKey
+	        ? trackByKey === '$index'
 	          ? index
-	          : value[idKey]
-	        : (key || index)
-	      return this.cache[id]
+	          : value[trackByKey]
+	        : (key || value)
+	      frag = this.cache[id]
 	    } else {
-	      return value[this.id]
+	      frag = value[this.id]
 	    }
+	    if (frag && (frag.reused || frag.fresh)) {
+	      ("development") !== 'production' &&
+	      this.warnDuplicate(value)
+	    }
+	    return frag
 	  },
 
 	  /**
@@ -3833,19 +4082,19 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  deleteCachedFrag: function (frag) {
 	    var value = frag.raw
-	    var idKey = this.idKey
+	    var trackByKey = this.params.trackBy
 	    var scope = frag.scope
 	    var index = scope.$index
 	    // fix #948: avoid accidentally fall through to
 	    // a parent repeater which happens to have $key.
 	    var key = scope.hasOwnProperty('$key') && scope.$key
 	    var primitive = !isObject(value)
-	    if (idKey || key || primitive) {
-	      var id = idKey
-	        ? idKey === '$index'
+	    if (trackByKey || key || primitive) {
+	      var id = trackByKey
+	        ? trackByKey === '$index'
 	          ? index
-	          : value[idKey]
-	        : (key || index)
+	          : value[trackByKey]
+	        : (key || value)
 	      this.cache[id] = null
 	    } else {
 	      value[this.id] = null
@@ -3869,34 +4118,33 @@ return /******/ (function(modules) { // webpackBootstrap
 	    var hook = hooks && (hooks[type] || hooks.stagger)
 	    return hook
 	      ? hook.call(frag, index, total)
-	      : index * this[type]
+	      : index * parseInt(this.params[type] || this.params.stagger, 10)
 	  },
 
 	  /**
 	   * Pre-process the value before piping it through the
-	   * filters, and convert non-Array objects to arrays.
-	   *
-	   * This function will be bound to this directive instance
-	   * and passed into the watcher.
-	   *
-	   * @param {*} value
-	   * @return {Array}
-	   * @private
+	   * filters. This is passed to and called by the watcher.
 	   */
 
 	  _preProcess: function (value) {
 	    // regardless of type, store the un-filtered raw value.
 	    this.rawValue = value
-	    var type = this.rawType = typeof value
-	    if (!_.isPlainObject(value)) {
-	      this.converted = false
-	      if (type === 'number') {
-	        value = range(value)
-	      } else if (type === 'string') {
-	        value = _.toArray(value)
-	      }
-	      return value || []
-	    } else {
+	    return value
+	  },
+
+	  /**
+	   * Post-process the value after it has been piped through
+	   * the filters. This is passed to and called by the watcher.
+	   *
+	   * It is necessary for this to be called during the
+	   * wathcer's dependency collection phase because we want
+	   * the v-for to update when the source Object is mutated.
+	   */
+
+	  _postProcess: function (value) {
+	    if (_.isArray(value)) {
+	      return value
+	    } else if (_.isPlainObject(value)) {
 	      // convert plain object to array.
 	      var keys = Object.keys(value)
 	      var i = keys.length
@@ -3909,8 +4157,15 @@ return /******/ (function(modules) { // webpackBootstrap
 	          $value: value[key]
 	        }
 	      }
-	      this.converted = true
 	      return res
+	    } else {
+	      var type = typeof value
+	      if (type === 'number') {
+	        value = range(value)
+	      } else if (type === 'string') {
+	        value = _.toArray(value)
+	      }
+	      return value || []
 	    }
 	  },
 
@@ -3990,15 +4245,25 @@ return /******/ (function(modules) { // webpackBootstrap
 	  return ret
 	}
 
+	if (true) {
+	  module.exports.warnDuplicate = function (value) {
+	    _.warn(
+	      'Duplicate value found in v-for="' + this.descriptor.raw + '": ' +
+	      JSON.stringify(value) + '. Use track-by="$index" if ' +
+	      'you are expecting duplicate values.'
+	    )
+	  }
+	}
+
 
 /***/ },
-/* 20 */
+/* 21 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var compiler = __webpack_require__(13)
-	var templateParser = __webpack_require__(18)
-	var Fragment = __webpack_require__(21)
+	var compiler = __webpack_require__(14)
+	var templateParser = __webpack_require__(19)
+	var Fragment = __webpack_require__(22)
 	var Cache = __webpack_require__(7)
 	var linkerCache = new Cache(5000)
 
@@ -4054,11 +4319,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 21 */
+/* 22 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var transition = __webpack_require__(22)
+	var transition = __webpack_require__(9)
 
 	/**
 	 * Abstraction for a partially-compiled fragment.
@@ -4090,7 +4355,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	  } else {
 	    this.node = _.createAnchor('fragment-start')
 	    this.end = _.createAnchor('fragment-end')
-	    this.nodes = _.toArray(frag.childNodes)
+	    this.frag = frag
+	    _.prepend(this.node, frag)
+	    frag.appendChild(this.end)
 	    this.before = multiBefore
 	    this.remove = multiRemove
 	  }
@@ -4130,15 +4397,15 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Insert fragment before target, single node version
 	 *
 	 * @param {Node} target
-	 * @param {Boolean} trans
+	 * @param {Boolean} withTransition
 	 */
 
-	function singleBefore (target, trans) {
-	  var method = trans !== false
+	function singleBefore (target, withTransition) {
+	  this.inserted = true
+	  var method = withTransition !== false
 	    ? transition.before
 	    : _.before
 	  method(this.node, target, this.vm)
-	  this.inserted = true
 	  if (_.inDoc(this.node)) {
 	    this.callHook(attach)
 	  }
@@ -4146,36 +4413,40 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	/**
 	 * Remove fragment, single node version
+	 *
+	 * @param {Boolean} [destroy]
 	 */
 
-	function singleRemove () {
-	  var shouldCallRemove = _.inDoc(this.node)
-	  transition.remove(this.node, this.vm)
+	function singleRemove (destroy) {
 	  this.inserted = false
-	  if (shouldCallRemove) {
-	    this.callHook(detach)
-	  }
+	  var shouldCallRemove = _.inDoc(this.node)
+	  var self = this
+	  transition.remove(this.node, this.vm, function () {
+	    if (shouldCallRemove) {
+	      self.callHook(detach)
+	    }
+	    if (destroy) {
+	      self.destroy()
+	    }
+	  })
 	}
 
 	/**
 	 * Insert fragment before target, multi-nodes version
 	 *
 	 * @param {Node} target
-	 * @param {Boolean} trans
+	 * @param {Boolean} withTransition
 	 */
 
-	function multiBefore (target, trans) {
-	  _.before(this.node, target)
-	  var nodes = this.nodes
+	function multiBefore (target, withTransition) {
+	  this.inserted = true
 	  var vm = this.vm
-	  var method = trans !== false
+	  var method = withTransition !== false
 	    ? transition.before
 	    : _.before
-	  for (var i = 0, l = nodes.length; i < l; i++) {
-	    method(nodes[i], target, vm)
-	  }
-	  _.before(this.end, target)
-	  this.inserted = true
+	  _.mapNodeRange(this.node, this.end, function (node) {
+	    method(node, target, vm)
+	  })
 	  if (_.inDoc(this.node)) {
 	    this.callHook(attach)
 	  }
@@ -4183,27 +4454,22 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	/**
 	 * Remove fragment, multi-nodes version
+	 *
+	 * @param {Boolean} [destroy]
 	 */
 
-	function multiRemove () {
-	  var shouldCallRemove = _.inDoc(this.node)
-	  var parent = this.node.parentNode
-	  var node = this.node.nextSibling
-	  var nodes = this.nodes = []
-	  var vm = this.vm
-	  var next
-	  while (node !== this.end) {
-	    nodes.push(node)
-	    next = node.nextSibling
-	    transition.remove(node, vm)
-	    node = next
-	  }
-	  parent.removeChild(this.node)
-	  parent.removeChild(this.end)
+	function multiRemove (destroy) {
 	  this.inserted = false
-	  if (shouldCallRemove) {
-	    this.callHook(detach)
-	  }
+	  var self = this
+	  var shouldCallRemove = _.inDoc(this.node)
+	  _.removeNodeRange(this.node, this.end, this.vm, this.frag, function () {
+	    if (shouldCallRemove) {
+	      self.callHook(detach)
+	    }
+	    if (destroy) {
+	      self.destroy()
+	    }
+	  })
 	}
 
 	/**
@@ -4234,112 +4500,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 22 */
-/***/ function(module, exports, __webpack_require__) {
-
-	var _ = __webpack_require__(1)
-
-	/**
-	 * Append with transition.
-	 *
-	 * @param {Element} el
-	 * @param {Element} target
-	 * @param {Vue} vm
-	 * @param {Function} [cb]
-	 */
-
-	exports.append = function (el, target, vm, cb) {
-	  apply(el, 1, function () {
-	    target.appendChild(el)
-	  }, vm, cb)
-	}
-
-	/**
-	 * InsertBefore with transition.
-	 *
-	 * @param {Element} el
-	 * @param {Element} target
-	 * @param {Vue} vm
-	 * @param {Function} [cb]
-	 */
-
-	exports.before = function (el, target, vm, cb) {
-	  apply(el, 1, function () {
-	    _.before(el, target)
-	  }, vm, cb)
-	}
-
-	/**
-	 * Remove with transition.
-	 *
-	 * @param {Element} el
-	 * @param {Vue} vm
-	 * @param {Function} [cb]
-	 */
-
-	exports.remove = function (el, vm, cb) {
-	  apply(el, -1, function () {
-	    _.remove(el)
-	  }, vm, cb)
-	}
-
-	/**
-	 * Remove by appending to another parent with transition.
-	 * This is only used in block operations.
-	 *
-	 * @param {Element} el
-	 * @param {Element} target
-	 * @param {Vue} vm
-	 * @param {Function} [cb]
-	 */
-
-	exports.removeThenAppend = function (el, target, vm, cb) {
-	  apply(el, -1, function () {
-	    target.appendChild(el)
-	  }, vm, cb)
-	}
-
-	/**
-	 * Apply transitions with an operation callback.
-	 *
-	 * @param {Element} el
-	 * @param {Number} direction
-	 *                  1: enter
-	 *                 -1: leave
-	 * @param {Function} op - the actual DOM operation
-	 * @param {Vue} vm
-	 * @param {Function} [cb]
-	 */
-
-	var apply = exports.apply = function (el, direction, op, vm, cb) {
-	  var transition = el.__v_trans
-	  if (
-	    !transition ||
-	    // skip if there are no js hooks and CSS transition is
-	    // not supported
-	    (!transition.hooks && !_.transitionEndEvent) ||
-	    // skip transitions for initial compile
-	    !vm._isCompiled ||
-	    // if the vm is being manipulated by a parent directive
-	    // during the parent's compilation phase, skip the
-	    // animation.
-	    (vm.$parent && !vm.$parent._isCompiled)
-	  ) {
-	    op()
-	    if (cb) cb()
-	    return
-	  }
-	  var action = direction > 0 ? 'enter' : 'leave'
-	  transition[action](op, cb)
-	}
-
-
-/***/ },
 /* 23 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var FragmentFactory = __webpack_require__(20)
+	var FragmentFactory = __webpack_require__(21)
 
 	module.exports = {
 
@@ -4380,8 +4545,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  insert: function () {
 	    if (this.elseFrag) {
-	      this.elseFrag.remove()
-	      this.elseFrag.destroy()
+	      this.elseFrag.remove(true)
 	      this.elseFrag = null
 	    }
 	    this.frag = this.factory.create(this._host, this._scope, this._frag)
@@ -4390,8 +4554,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  remove: function () {
 	    if (this.frag) {
-	      this.frag.remove()
-	      this.frag.destroy()
+	      this.frag.remove(true)
 	      this.frag = null
 	    }
 	    if (this.elseFactory) {
@@ -4413,7 +4576,7 @@ return /******/ (function(modules) { // webpackBootstrap
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var transition = __webpack_require__(22)
+	var transition = __webpack_require__(9)
 
 	module.exports = {
 
@@ -4458,6 +4621,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  priority: 800,
 	  twoWay: true,
 	  handlers: handlers,
+	  params: ['lazy', 'number', 'debounce'],
 
 	  /**
 	   * Possible elements:
@@ -4539,14 +4703,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	    var self = this
 	    var el = this.el
 	    var isRange = el.type === 'range'
-
-	    // check params
-	    // - lazy: update model on "change" instead of "input"
-	    var lazy = this.param('lazy') != null
-	    // - number: cast value into number when updating model.
-	    var number = this.param('number') != null
-	    // - debounce: debounce the input listener
-	    var debounce = parseInt(this.param('debounce'), 10)
+	    var lazy = this.params.lazy
+	    var number = this.params.number
+	    var debounce = this.params.debounce
 
 	    // handle composition events.
 	    //   http://blog.evanyou.me/2014/01/03/composition-event/
@@ -4601,6 +4760,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	        }
 	      })
 	    }
+
+	    // apply debounce
 	    if (debounce) {
 	      this.listener = _.debounce(this.listener, debounce)
 	    }
@@ -4674,7 +4835,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	  bind: function () {
 	    var self = this
 	    var el = this.el
-	    var number = this.param('number') != null
 
 	    this.getValue = function () {
 	      // value overwrite via v-bind:value
@@ -4682,7 +4842,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	        return el._value
 	      }
 	      var val = el.value
-	      if (number) {
+	      if (self.params.number) {
 	        val = _.toNumber(val)
 	      }
 	      return val
@@ -4723,13 +4883,13 @@ return /******/ (function(modules) { // webpackBootstrap
 	      }
 	    }
 
-	    this.number = this.param('number') != null
+	    // check if this is a multiple select
 	    var multiple = this.multiple = el.hasAttribute('multiple')
 
 	    // attach listener
 	    this.listener = function () {
 	      var value = getValue(el, multiple)
-	      value = self.number
+	      value = self.params.number
 	        ? _.isArray(value)
 	          ? value.map(_.toNumber)
 	          : _.toNumber(value)
@@ -4839,12 +4999,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	  bind: function () {
 	    var self = this
 	    var el = this.el
-	    var number = this.param('number') != null
 
 	    this.getValue = function () {
 	      return el.hasOwnProperty('_value')
 	        ? el._value
-	        : number
+	        : self.params.number
 	          ? _.toNumber(el.value)
 	          : el.value
 	    }
@@ -4903,10 +5062,6 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	var _ = __webpack_require__(1)
 
-	// modifiers
-	var stopRE = /\.stop\b/
-	var preventRE = /\.prevent\b/
-
 	// keyCode aliases
 	var keyCodes = {
 	  esc: 27,
@@ -4920,27 +5075,30 @@ return /******/ (function(modules) { // webpackBootstrap
 	  down: 40
 	}
 
-	function keyFilter (handler, key) {
-	  var code = keyCodes[key]
-	  if (!code) {
-	    code = parseInt(key, 10)
-	  }
-	  return function (e) {
-	    if (e.keyCode === code) {
+	function keyFilter (handler, keys) {
+	  var codes = keys.map(function (key) {
+	    var code = keyCodes[key]
+	    if (!code) {
+	      code = parseInt(key, 10)
+	    }
+	    return code
+	  })
+	  return function keyHandler (e) {
+	    if (codes.indexOf(e.keyCode) > -1) {
 	      return handler.call(this, e)
 	    }
 	  }
 	}
 
 	function stopFilter (handler) {
-	  return function (e) {
+	  return function stopHandler (e) {
 	    e.stopPropagation()
 	    return handler.call(this, e)
 	  }
 	}
 
 	function preventFilter (handler) {
-	  return function (e) {
+	  return function preventHandler (e) {
 	    e.preventDefault()
 	    return handler.call(this, e)
 	  }
@@ -4952,47 +5110,29 @@ return /******/ (function(modules) { // webpackBootstrap
 	  priority: 700,
 
 	  bind: function () {
-	    // 1.0.0 key filter
-	    var event = this.arg
-
-	    // stop modifier
-	    if (stopRE.test(event)) {
-	      this.stop = true
-	      event = event.replace(stopRE, '')
-	    }
-
-	    // prevent modifier
-	    if (preventRE.test(event)) {
-	      this.prevent = true
-	      event = event.replace(preventRE, '')
-	    }
-
-	    // key modifier
-	    var keyIndex = event.indexOf('.')
-	    if (keyIndex > -1) {
-	      this.event = event.slice(0, keyIndex)
-	      this.key = event.slice(keyIndex + 1)
-	    } else {
-	      this.event = event
-	    }
-
 	    // deal with iframes
 	    if (
 	      this.el.tagName === 'IFRAME' &&
-	      this.event !== 'load'
+	      this.arg !== 'load'
 	    ) {
 	      var self = this
 	      this.iframeBind = function () {
-	        _.on(self.el.contentWindow, self.event, self.handler)
+	        _.on(self.el.contentWindow, self.arg, self.handler)
 	      }
 	      this.on('load', this.iframeBind)
 	    }
 	  },
 
 	  update: function (handler) {
+	    // stub a noop for v-on with no value,
+	    // e.g. @mousedown.prevent
+	    if (!this.descriptor.raw) {
+	      handler = function () {}
+	    }
+
 	    if (typeof handler !== 'function') {
 	      ("development") !== 'production' && _.warn(
-	        'v-on:' + this.event + '="' +
+	        'v-on:' + this.arg + '="' +
 	        this.expression + '" expects a function value, ' +
 	        'got ' + handler
 	      )
@@ -5000,14 +5140,19 @@ return /******/ (function(modules) { // webpackBootstrap
 	    }
 
 	    // apply modifiers
-	    if (this.stop) {
+	    if (this.modifiers.stop) {
 	      handler = stopFilter(handler)
 	    }
-	    if (this.prevent) {
+	    if (this.modifiers.prevent) {
 	      handler = preventFilter(handler)
 	    }
-	    if (this.key) {
-	      handler = keyFilter(handler, this.key)
+	    // key filter
+	    var keys = Object.keys(this.modifiers)
+	      .filter(function (key) {
+	        return key !== 'stop' && key !== 'prevent'
+	      })
+	    if (keys.length) {
+	      handler = keyFilter(handler, keys)
 	    }
 
 	    this.reset()
@@ -5021,7 +5166,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    if (this.iframeBind) {
 	      this.iframeBind()
 	    } else {
-	      _.on(this.el, this.event, this.handler)
+	      _.on(this.el, this.arg, this.handler)
 	    }
 	  },
 
@@ -5030,7 +5175,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	      ? this.el.contentWindow
 	      : this.el
 	    if (this.handler) {
-	      _.off(el, this.event, this.handler)
+	      _.off(el, this.arg, this.handler)
 	    }
 	  },
 
@@ -5066,11 +5211,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	  'false-value': '_falseValue'
 	}
 
-	// regex to test for globally allowed attributes.
-	// we only need to include ones that:
-	// - do not have a corresponding property, e.g. role, dropzone;
-	// - cannot be camelized into the corresponding property, .e.g class, accesskey, contenteditable;
-	var globalAllowedAttrRE = /^(class|role|accesskey|contenteditable|contextmenu|dropzone|hidden|tabindex)$|^data-|^aria-/
+	// check for attribtues that prohibit interpolations
+	var disallowedInterpAttrRE = /^v-|^:|^@|^(is|transition|transition-mode|debounce|track-by|stagger|enter-stagger|leave-stagger)$/
 
 	module.exports = {
 
@@ -5078,24 +5220,18 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  bind: function () {
 	    var attr = this.arg
+	    var tag = this.el.tagName
 	    // handle interpolation bindings
 	    if (this.descriptor.interp) {
 	      // only allow binding on native attributes
-	      if (!(
-	        // globally allowed attributes
-	        globalAllowedAttrRE.test(attr) ||
-	        // check if "for" is available on current element.
-	        // the corresponding property is a special case.
-	        (attr === 'for' && 'htmlFor' in this.el) ||
-	        // other attributes: check if a camelized property
-	        // is available on the element
-	        _.camelize(attr) in this.el
-	      )) {
+	      if (
+	        disallowedInterpAttrRE.test(attr) ||
+	        (attr === 'name' && (tag === 'PARTIAL' || tag === 'SLOT'))
+	      ) {
 	        ("development") !== 'production' && _.warn(
 	          attr + '="' + this.descriptor.raw + '": ' +
-	          'attribute interpolation is allowed only ' +
-	          'in valid native attributes. "' + attr + '" ' +
-	          'is not a valid attribute on <' + this.el.tagName.toLowerCase() + '>.'
+	          'attribute interpolation is not allowed in Vue.js ' +
+	          'directives and special attributes.'
 	        )
 	        this.el.removeAttribute(attr)
 	        this.invalid = true
@@ -5130,19 +5266,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    }
 	    var attr = this.arg
 	    if (inputProps[attr] && attr in this.el) {
-	      if (!this.valueRemoved) {
-	        this.el.removeAttribute(attr)
-	        this.valueRemoved = true
-	      }
 	      this.el[attr] = value
-	    } else if (value != null && value !== false) {
-	      if (xlinkRE.test(attr)) {
-	        this.el.setAttributeNS(xlinkNS, attr, value)
-	      } else {
-	        this.el.setAttribute(attr, value)
-	      }
-	    } else {
-	      this.el.removeAttribute(attr)
 	    }
 	    // set model props
 	    var modelProp = modelProps[attr]
@@ -5153,6 +5277,21 @@ return /******/ (function(modules) { // webpackBootstrap
 	      if (model) {
 	        model.listener()
 	      }
+	    }
+	    // do not set value attribute for textarea
+	    if (attr === 'value' && this.el.tagName === 'TEXTAREA') {
+	      this.el.removeAttribute(attr)
+	      return
+	    }
+	    // update attribute
+	    if (value != null && value !== false) {
+	      if (xlinkRE.test(attr)) {
+	        this.el.setAttributeNS(xlinkNS, attr, value)
+	      } else {
+	        this.el.setAttribute(attr, value)
+	      }
+	    } else {
+	      this.el.removeAttribute(attr)
 	    }
 	  }
 	}
@@ -5229,7 +5368,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	exports['class'] = __webpack_require__(37)
 	exports.component = __webpack_require__(38)
 	exports.prop = __webpack_require__(39)
-	exports.transition = __webpack_require__(46)
+	exports.transition = __webpack_require__(45)
 
 
 /***/ },
@@ -5409,7 +5548,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	      var i = this.prevKeys.length
 	      while (i--) {
 	        var key = this.prevKeys[i]
-	        if (!value || !contains(value, key)) {
+	        if (key && (!value || !contains(value, key))) {
 	          removeClass(this.el, key)
 	        }
 	      }
@@ -5439,11 +5578,17 @@ return /******/ (function(modules) { // webpackBootstrap
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var templateParser = __webpack_require__(18)
+	var templateParser = __webpack_require__(19)
 
 	module.exports = {
 
 	  priority: 1500,
+
+	  params: [
+	    'keep-alive',
+	    'transition-mode',
+	    'inline-template'
+	  ],
 
 	  /**
 	   * Setup. Two possible usages:
@@ -5457,25 +5602,19 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  bind: function () {
 	    if (!this.el.__vue__) {
-	      // check keep-alive options.
-	      // If yes, instead of destroying the active vm when
-	      // hiding (v-if) or switching (dynamic literal) it,
-	      // we simply remove it from the DOM and save it in a
-	      // cache object, with its constructor id as the key.
-	      this.keepAlive = this.param('keep-alive') != null
-
 	      // check ref
 	      this.ref = _.findRef(this.el)
 	      var refs = (this._scope || this.vm).$refs
 	      if (this.ref && !refs.hasOwnProperty(this.ref)) {
 	        _.defineReactive(refs, this.ref, null)
 	      }
-
+	      // keep-alive cache
+	      this.keepAlive = this.params.keepAlive
 	      if (this.keepAlive) {
 	        this.cache = {}
 	      }
 	      // check inline-template
-	      if (this.param('inline-template') !== null) {
+	      if (this.params.inlineTemplate) {
 	        // extract inline template as a DocumentFragment
 	        this.inlineTemplate = _.extractContent(this.el, true)
 	      }
@@ -5489,7 +5628,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	        // create a ref anchor
 	      this.anchor = _.createAnchor('v-component')
 	      _.replace(this.el, this.anchor)
-	      this.transMode = this.param('transition-mode')
 	      // if static, build right now.
 	      if (this.literal) {
 	        this.setComponent(this.expression)
@@ -5614,6 +5752,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	      var options = {
 	        el: templateParser.clone(this.el),
 	        template: this.inlineTemplate,
+	        // make sure to add the child with correct parent
+	        // if this is a transcluded component, its parent
+	        // should be the transclusion host.
+	        parent: this._host || this.vm,
 	        // if no inline-template, then the compiled
 	        // linker can be cached for better performance.
 	        _linkerCachable: !this.inlineTemplate,
@@ -5641,8 +5783,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	      if (extraOptions) {
 	        _.extend(options, extraOptions)
 	      }
-	      var parent = this._host || this.vm
-	      var child = parent.$addChild(options, this.Component)
+	      var child = new this.Component(options)
 	      if (this.keepAlive) {
 	        this.cache[this.Component.cid] = child
 	      }
@@ -5733,7 +5874,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    var self = this
 	    var current = this.childVM
 	    this.childVM = target
-	    switch (self.transMode) {
+	    switch (self.params.transitionMode) {
 	      case 'in-out':
 	        target.$before(self.anchor, function () {
 	          self.remove(current, cb)
@@ -5847,7 +5988,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	var config = __webpack_require__(5)
 	var Dep = __webpack_require__(41)
 	var expParser = __webpack_require__(42)
-	var batcher = __webpack_require__(45)
+	var batcher = __webpack_require__(44)
 	var uid = 0
 
 	/**
@@ -5866,6 +6007,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	 *                 - {Boolean} sync
 	 *                 - {Boolean} lazy
 	 *                 - {Function} [preProcess]
+	 *                 - {Function} [postProcess]
 	 * @constructor
 	 */
 
@@ -5955,6 +6097,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	  if (this.filters) {
 	    value = scope._applyFilters(value, null, this.filters, false)
 	  }
+	  if (this.postProcess) {
+	    value = this.postProcess(value)
+	  }
 	  this.afterGet()
 	  return value
 	}
@@ -5986,17 +6131,26 @@ return /******/ (function(modules) { // webpackBootstrap
 	  }
 	  // two-way sync for v-for alias
 	  var forContext = scope.$forContext
-	  if (forContext && forContext.alias === this.expression) {
-	    if (forContext.filters) {
-	      ("development") !== 'production' && _.warn(
+	  if (true) {
+	    if (
+	      forContext &&
+	      forContext.filters &&
+	      (new RegExp(forContext.alias + '\\b')).test(this.expression)
+	    ) {
+	      _.warn(
 	        'It seems you are using two-way binding on ' +
-	        'a v-for alias, and the v-for has filters. ' +
-	        'This will not work properly. Either remove the ' +
-	        'filters or use an array of objects and bind to ' +
-	        'object properties instead.'
+	        'a v-for alias (' + this.expression + '), and the ' +
+	        'v-for has filters. This will not work properly. ' +
+	        'Either remove the filters or use an array of ' +
+	        'objects and bind to object properties instead.'
 	      )
-	      return
 	    }
+	  }
+	  if (
+	    forContext &&
+	    forContext.alias === this.expression &&
+	    !forContext.filters
+	  ) {
 	    if (scope.$key) { // original is an object
 	      forContext.rawValue[scope.$key] = value
 	    } else {
@@ -6518,7 +6672,6 @@ return /******/ (function(modules) { // webpackBootstrap
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var add = __webpack_require__(44).add
 	var Cache = __webpack_require__(7)
 	var pathCache = new Cache(1000)
 	var identRE = exports.identRE = /^[$_a-zA-Z]+[\w$]*$/
@@ -6859,7 +7012,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	        if (("development") !== 'production' && last._isVue) {
 	          warnNonExistent(path)
 	        }
-	        add(last, key, obj)
+	        _.set(last, key, obj)
 	      }
 	    } else {
 	      if (_.isArray(obj)) {
@@ -6870,7 +7023,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	        if (("development") !== 'production' && obj._isVue) {
 	          warnNonExistent(path)
 	        }
-	        add(obj, key, val)
+	        _.set(obj, key, val)
 	      }
 	    }
 	  }
@@ -6880,98 +7033,6 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 /* 44 */
-/***/ function(module, exports, __webpack_require__) {
-
-	var _ = __webpack_require__(1)
-	var objProto = Object.prototype
-
-	/**
-	 * Add a new property to an observed object
-	 * and emits corresponding event. This is internal and
-	 * no longer exposed as of 1.0.
-	 *
-	 * @param {Object} obj
-	 * @param {String} key
-	 * @param {*} val
-	 * @public
-	 */
-
-	var add = exports.add = function (obj, key, val) {
-	  if (obj.hasOwnProperty(key)) {
-	    return
-	  }
-	  if (obj._isVue) {
-	    add(obj._data, key, val)
-	    return
-	  }
-	  var ob = obj.__ob__
-	  if (!ob || _.isReserved(key)) {
-	    obj[key] = val
-	    return
-	  }
-	  ob.convert(key, val)
-	  ob.notify()
-	  if (ob.vms) {
-	    var i = ob.vms.length
-	    while (i--) {
-	      var vm = ob.vms[i]
-	      vm._proxy(key)
-	      vm._digest()
-	    }
-	  }
-	}
-
-	/**
-	 * Set a property on an observed object, calling add to
-	 * ensure the property is observed.
-	 *
-	 * @param {String} key
-	 * @param {*} val
-	 * @public
-	 */
-
-	_.define(
-	  objProto,
-	  '$set',
-	  function $set (key, val) {
-	    add(this, key, val)
-	    this[key] = val
-	  }
-	)
-
-	/**
-	 * Deletes a property from an observed object
-	 * and emits corresponding event
-	 *
-	 * @param {String} key
-	 * @public
-	 */
-
-	_.define(
-	  objProto,
-	  '$delete',
-	  function $delete (key) {
-	    if (!this.hasOwnProperty(key)) return
-	    delete this[key]
-	    var ob = this.__ob__
-	    if (!ob || _.isReserved(key)) {
-	      return
-	    }
-	    ob.notify()
-	    if (ob.vms) {
-	      var i = ob.vms.length
-	      while (i--) {
-	        var vm = ob.vms[i]
-	        vm._unproxy(key)
-	        vm._digest()
-	      }
-	    }
-	  }
-	)
-
-
-/***/ },
-/* 45 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -7075,11 +7136,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 46 */
+/* 45 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var Transition = __webpack_require__(47)
+	var Transition = __webpack_require__(46)
 
 	module.exports = {
 
@@ -7101,11 +7162,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 47 */
+/* 46 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var queue = __webpack_require__(48)
+	var queue = __webpack_require__(47)
 	var addClass = _.addClass
 	var removeClass = _.removeClass
 	var transitionEndEvent = _.transitionEndEvent
@@ -7200,10 +7261,20 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	p.enterNextTick = function () {
+
+	  // Importnatn hack:
+	  // in Chrome, if a just-entered element is applied the
+	  // leave class while its interpolated property still has
+	  // a very small value (within one frame), Chrome will
+	  // skip the leave transition entirely and not firing the
+	  // transtionend event. Therefore we need to protected
+	  // against such cases using a one-frame timeout.
 	  this.justEntered = true
-	  _.nextTick(function () {
-	    this.justEntered = false
-	  }, this)
+	  var self = this
+	  setTimeout(function () {
+	    self.justEntered = false
+	  }, 17)
+
 	  var enterDone = this.enterDone
 	  var type = this.getCssTransitionType(this.enterClass)
 	  if (!this.pendingJsCb) {
@@ -7453,16 +7524,18 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	function isHidden (el) {
-	  return el.style.display === 'none' ||
-	    el.style.visibility === 'hidden' ||
-	    el.hidden
+	  return !(
+	    el.offsetWidth &&
+	    el.offsetHeight &&
+	    el.getClientRects().length
+	  )
 	}
 
 	module.exports = Transition
 
 
 /***/ },
-/* 48 */
+/* 47 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -7503,13 +7576,14 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 49 */
+/* 48 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
 	var dirParser = __webpack_require__(8)
 	var propDef = __webpack_require__(39)
 	var propBindingModes = __webpack_require__(5)._propBindingModes
+	var empty = {}
 
 	// regexes
 	var identRE = __webpack_require__(43).identRE
@@ -7526,11 +7600,12 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	module.exports = function compileProps (el, propOptions) {
 	  var props = []
-	  var i = propOptions.length
+	  var names = Object.keys(propOptions)
+	  var i = names.length
 	  var options, name, attr, value, path, parsed, prop
 	  while (i--) {
-	    options = propOptions[i]
-	    name = options.name
+	    name = names[i]
+	    options = propOptions[name] || empty
 
 	    if (("development") !== 'production' && name === '$data') {
 	      _.warn('Do not use $data as prop.')
@@ -7593,23 +7668,24 @@ return /******/ (function(modules) { // webpackBootstrap
 	          }
 	        }
 	        prop.parentPath = value
+
+	        // warn required two-way
+	        if (
+	          ("development") !== 'production' &&
+	          options.twoWay &&
+	          prop.mode !== propBindingModes.TWO_WAY
+	        ) {
+	          _.warn(
+	            'Prop "' + name + '" expects a two-way binding type.'
+	          )
+	        }
+
 	      } else if (options.required) {
 	        // warn missing required
 	        ("development") !== 'production' && _.warn(
 	          'Missing required prop: ' + name
 	        )
 	      }
-	    }
-
-	    // warn required two-way
-	    if (
-	      ("development") !== 'production' &&
-	      options.twoWay &&
-	      prop.mode !== propBindingModes.TWO_WAY
-	    ) {
-	      _.warn(
-	        'Prop "' + name + '" expects a two-way binding type.'
-	      )
 	    }
 
 	    // push prop
@@ -7712,12 +7788,12 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 50 */
+/* 49 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var templateParser = __webpack_require__(18)
-	var specialCharRE = /[^a-zA-Z_\-:\.]/
+	var templateParser = __webpack_require__(19)
+	var specialCharRE = /[^\w\-:\.]/
 
 	/**
 	 * Process an element or a DocumentFragment based on a
@@ -7866,19 +7942,19 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 51 */
+/* 50 */
 /***/ function(module, exports, __webpack_require__) {
 
-	exports.slot = __webpack_require__(52)
-	exports.partial = __webpack_require__(53)
+	exports.slot = __webpack_require__(51)
+	exports.partial = __webpack_require__(52)
 
 
 /***/ },
-/* 52 */
+/* 51 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var templateParser = __webpack_require__(18)
+	var templateParser = __webpack_require__(19)
 
 	// This is the elementDirective that handles <content>
 	// transclusions. It relies on the raw content of an
@@ -7889,6 +7965,8 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  priority: 1750,
 
+	  params: ['name'],
+
 	  bind: function () {
 	    var host = this.vm
 	    var raw = host.$options._content
@@ -7898,7 +7976,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	      return
 	    }
 	    var context = host._context
-	    var slotName = this.param('name')
+	    var slotName = this.params.name
 	    if (!slotName) {
 	      // Default content
 	      var self = this
@@ -8002,46 +8080,33 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 53 */
+/* 52 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var FragmentFactory = __webpack_require__(20)
 	var vIf = __webpack_require__(23)
-	var Watcher = __webpack_require__(40)
+	var FragmentFactory = __webpack_require__(21)
 
 	module.exports = {
 
 	  priority: 1750,
 
-	  bind: function () {
-	    var el = this.el
-	    this.anchor = _.createAnchor('v-partial')
-	    _.replace(el, this.anchor)
-	    var id = el.getAttribute('name')
-	    if (id != null) {
-	      // static partial
-	      this.insert(id)
-	    } else {
-	      id = _.getBindAttr(el, 'name')
-	      if (id) {
-	        this.setupDynamic(id)
+	  params: ['name'],
+
+	  // watch changes to name for dynamic partials
+	  paramWatchers: {
+	    name: function (value) {
+	      vIf.remove.call(this)
+	      if (value) {
+	        this.insert(value)
 	      }
 	    }
 	  },
 
-	  setupDynamic: function (exp) {
-	    var self = this
-	    var onNameChange = function (value) {
-	      vIf.remove.call(self)
-	      if (value) {
-	        self.insert(value)
-	      }
-	    }
-	    this.nameWatcher = new Watcher(this.vm, exp, onNameChange, {
-	      scope: this._scope
-	    })
-	    onNameChange(this.nameWatcher.value)
+	  bind: function () {
+	    this.anchor = _.createAnchor('v-partial')
+	    _.replace(this.el, this.anchor)
+	    this.insert(this.params.name)
 	  },
 
 	  insert: function (id) {
@@ -8059,15 +8124,12 @@ return /******/ (function(modules) { // webpackBootstrap
 	    if (this.frag) {
 	      this.frag.destroy()
 	    }
-	    if (this.nameWatcher) {
-	      this.nameWatcher.teardown()
-	    }
 	  }
 	}
 
 
 /***/ },
-/* 54 */
+/* 53 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -8187,15 +8249,16 @@ return /******/ (function(modules) { // webpackBootstrap
 	 * Install special array filters
 	 */
 
-	_.extend(exports, __webpack_require__(55))
+	_.extend(exports, __webpack_require__(54))
 
 
 /***/ },
-/* 55 */
+/* 54 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
 	var Path = __webpack_require__(43)
+	var toArray = __webpack_require__(20)._postProcess
 
 	/**
 	 * Filter filter for arrays
@@ -8206,6 +8269,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports.filterBy = function (arr, search, delimiter /* ...dataKeys */) {
+	  arr = toArray(arr)
 	  if (search == null) {
 	    return arr
 	  }
@@ -8221,15 +8285,27 @@ return /******/ (function(modules) { // webpackBootstrap
 	  var keys = _.toArray(arguments, n).reduce(function (prev, cur) {
 	    return prev.concat(cur)
 	  }, [])
-	  return arr.filter(function (item) {
-	    if (keys.length) {
-	      return keys.some(function (key) {
-	        return contains(Path.get(item, key), search)
-	      })
+	  var res = []
+	  var item, key, val, j
+	  for (var i = 0, l = arr.length; i < l; i++) {
+	    item = arr[i]
+	    val = (item && item.$value) || item
+	    j = keys.length
+	    if (j) {
+	      while (j--) {
+	        key = keys[j]
+	        if ((key === '$key' && contains(item.$key, search)) ||
+	            contains(Path.get(val, key), search)) {
+	          res.push(item)
+	        }
+	      }
 	    } else {
-	      return contains(item, search)
+	      if (contains(item, search)) {
+	        res.push(item)
+	      }
 	    }
-	  })
+	  }
+	  return res
 	}
 
 	/**
@@ -8240,17 +8316,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports.orderBy = function (arr, sortKey, reverse) {
+	  arr = toArray(arr)
 	  if (!sortKey) {
 	    return arr
 	  }
-	  var order = 1
-	  if (arguments.length > 2) {
-	    if (reverse === '-1') {
-	      order = -1
-	    } else {
-	      order = reverse ? -1 : 1
-	    }
-	  }
+	  var order = (reverse && reverse < 0) ? -1 : 1
 	  // sort on a copy to avoid mutating original array
 	  return arr.slice().sort(function (a, b) {
 	    if (sortKey !== '$key') {
@@ -8294,7 +8364,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 56 */
+/* 55 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var mergeOptions = __webpack_require__(1).mergeOptions
@@ -8315,8 +8385,10 @@ return /******/ (function(modules) { // webpackBootstrap
 	  options = options || {}
 
 	  this.$el = null
-	  this.$parent = options._parent
-	  this.$root = options._root || this
+	  this.$parent = options.parent
+	  this.$root = this.$parent
+	    ? this.$parent.$root
+	    : this
 	  this.$children = []
 	  this.$refs = {}       // child vm references
 	  this.$els = {}        // element references
@@ -8333,8 +8405,9 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  // fragment instance properties
 	  this._isFragment = false
-	  this._fragmentStart =    // @type {CommentNode}
-	  this._fragmentEnd = null // @type {CommentNode}
+	  this._fragment =         // @type {DocumentFragment}
+	  this._fragmentStart =    // @type {Text|Comment}
+	  this._fragmentEnd = null // @type {Text|Comment}
 
 	  // lifecycle state
 	  this._isCompiled =
@@ -8348,7 +8421,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  // if this is a transcluded component, context
 	  // will be the common parent vm of this instance
 	  // and its host.
-	  this._context = options._context || options._parent
+	  this._context = options._context || this.$parent
 
 	  // scope:
 	  // if this is inside an inline v-for, the scope
@@ -8387,6 +8460,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	  // it will be filled up in _initScope().
 	  this._data = {}
 
+	  // call init hook
+	  this._callHook('init')
+
 	  // initialize data observation and scope inheritance.
 	  this._initState()
 
@@ -8404,7 +8480,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 57 */
+/* 56 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -8573,12 +8649,12 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 58 */
+/* 57 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var compiler = __webpack_require__(13)
-	var Observer = __webpack_require__(59)
+	var compiler = __webpack_require__(14)
+	var Observer = __webpack_require__(58)
 	var Dep = __webpack_require__(41)
 	var Watcher = __webpack_require__(40)
 
@@ -8640,7 +8716,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	      }
 	      if (this._props[prop].raw !== null ||
 	          !optionsData.hasOwnProperty(prop)) {
-	        optionsData.$set(prop, propsData[prop])
+	        _.set(optionsData, prop, propsData[prop])
 	      }
 	    }
 	  }
@@ -8651,9 +8727,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  i = keys.length
 	  while (i--) {
 	    key = keys[i]
-	    if (!_.isReserved(key)) {
-	      this._proxy(key)
-	    }
+	    this._proxy(key)
 	  }
 	  // observe data
 	  Observer.create(data, this)
@@ -8675,7 +8749,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  i = keys.length
 	  while (i--) {
 	    key = keys[i]
-	    if (!_.isReserved(key) && !(key in newData)) {
+	    if (!(key in newData)) {
 	      this._unproxy(key)
 	    }
 	  }
@@ -8685,7 +8759,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  i = keys.length
 	  while (i--) {
 	    key = keys[i]
-	    if (!this.hasOwnProperty(key) && !_.isReserved(key)) {
+	    if (!this.hasOwnProperty(key)) {
 	      // new property
 	      this._proxy(key)
 	    }
@@ -8703,20 +8777,23 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports._proxy = function (key) {
-	  // need to store ref to self here
-	  // because these getter/setters might
-	  // be called by child instances!
-	  var self = this
-	  Object.defineProperty(self, key, {
-	    configurable: true,
-	    enumerable: true,
-	    get: function proxyGetter () {
-	      return self._data[key]
-	    },
-	    set: function proxySetter (val) {
-	      self._data[key] = val
-	    }
-	  })
+	  if (!_.isReserved(key)) {
+	    // need to store ref to self here
+	    // because these getter/setters might
+	    // be called by child scopes via
+	    // prototype inheritance.
+	    var self = this
+	    Object.defineProperty(self, key, {
+	      configurable: true,
+	      enumerable: true,
+	      get: function proxyGetter () {
+	        return self._data[key]
+	      },
+	      set: function proxySetter (val) {
+	        self._data[key] = val
+	      }
+	    })
+	  }
 	}
 
 	/**
@@ -8726,7 +8803,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports._unproxy = function (key) {
-	  delete this[key]
+	  if (!_.isReserved(key)) {
+	    delete this[key]
+	  }
 	}
 
 	/**
@@ -8817,15 +8896,13 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 59 */
+/* 58 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var config = __webpack_require__(5)
 	var Dep = __webpack_require__(41)
-	var arrayMethods = __webpack_require__(60)
+	var arrayMethods = __webpack_require__(59)
 	var arrayKeys = Object.getOwnPropertyNames(arrayMethods)
-	__webpack_require__(44)
 
 	/**
 	 * Observer class that are attached to each observed
@@ -8842,7 +8919,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  this.dep = new Dep()
 	  _.define(value, '__ob__', this)
 	  if (_.isArray(value)) {
-	    var augment = config.proto && _.hasProto
+	    var augment = _.hasProto
 	      ? protoAugment
 	      : copyAugment
 	    augment(value, arrayMethods, arrayKeys)
@@ -9060,7 +9137,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 60 */
+/* 59 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -9162,12 +9239,12 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 61 */
+/* 60 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var Directive = __webpack_require__(62)
-	var compiler = __webpack_require__(13)
+	var Directive = __webpack_require__(61)
+	var compiler = __webpack_require__(14)
 
 	/**
 	 * Transclude, compile and link element.
@@ -9196,7 +9273,8 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	  // root is always compiled per-instance, because
 	  // container attrs and props can be different every time.
-	  var rootLinker = compiler.compileRoot(el, options)
+	  var contextOptions = this._context && this._context.$options
+	  var rootLinker = compiler.compileRoot(el, options, contextOptions)
 
 	  // compile and link the rest
 	  var contentLinkFn
@@ -9231,6 +9309,8 @@ return /******/ (function(modules) { // webpackBootstrap
 	    _.replace(original, el)
 	  }
 
+	  this._isCompiled = true
+	  this._callHook('compiled')
 	  return el
 	}
 
@@ -9250,7 +9330,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	    if (this._fragmentStart.nodeType === 3) {
 	      this._fragmentStart.data = this._fragmentEnd.data = ''
 	    }
-	    this._blockFragment = el
+	    this._fragment = el
 	  } else {
 	    this.$el = el
 	  }
@@ -9297,6 +9377,14 @@ return /******/ (function(modules) { // webpackBootstrap
 	  var parent = this.$parent
 	  if (parent && !parent._isBeingDestroyed) {
 	    parent.$children.$remove(this)
+	    // unregister ref
+	    var ref = this.$options._ref
+	    if (ref) {
+	      var scope = this._scope || this._context
+	      if (scope.$refs[ref] === this) {
+	        scope.$refs[ref] = null
+	      }
+	    }
 	  }
 	  // remove self from owner fragment
 	  if (this._frag) {
@@ -9319,14 +9407,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	  i = this._watchers.length
 	  while (i--) {
 	    this._watchers[i].teardown()
-	  }
-	  // unregister ref
-	  var ref = this.$options._ref
-	  if (ref) {
-	    var scope = this._scope || this._context
-	    if (scope.$refs[ref] === this) {
-	      scope.$refs[ref] = null
-	    }
 	  }
 	  // remove reference to self on $el
 	  if (this.$el) {
@@ -9380,7 +9460,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 62 */
+/* 61 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -9420,8 +9500,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	  this.name = descriptor.name
 	  this.expression = descriptor.expression
 	  this.arg = descriptor.arg
+	  this.modifiers = descriptor.modifiers
 	  this.filters = descriptor.filters
-	  this.literal = descriptor.literal
+	  this.literal = this.modifiers && this.modifiers.literal
 	  // private
 	  this._locked = false
 	  this._bound = false
@@ -9461,6 +9542,9 @@ return /******/ (function(modules) { // webpackBootstrap
 	    _.extend(this, def)
 	  }
 
+	  // setup directive params
+	  this._setupParams()
+
 	  // initial bind
 	  if (this.bind) {
 	    this.bind()
@@ -9469,7 +9553,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	  if (this.literal) {
 	    this.update && this.update(descriptor.raw)
 	  } else if (
-	    this.expression &&
+	    (this.expression || this.modifiers) &&
 	    (this.update || this.twoWay) &&
 	    !this._checkStatement()
 	  ) {
@@ -9484,10 +9568,11 @@ return /******/ (function(modules) { // webpackBootstrap
 	    } else {
 	      this._update = noop
 	    }
-	    // pre-process hook called before the value is piped
-	    // through the filters. used in v-for.
 	    var preProcess = this._preProcess
 	      ? _.bind(this._preProcess, this)
+	      : null
+	    var postProcess = this._postProcess
+	      ? _.bind(this._postProcess, this)
 	      : null
 	    var watcher = this._watcher = new Watcher(
 	      this.vm,
@@ -9498,6 +9583,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	        twoWay: this.twoWay,
 	        deep: this.deep,
 	        preProcess: preProcess,
+	        postProcess: postProcess,
 	        scope: this._scope
 	      }
 	    )
@@ -9511,6 +9597,65 @@ return /******/ (function(modules) { // webpackBootstrap
 	    }
 	  }
 	  this._bound = true
+	}
+
+	/**
+	 * Setup all param attributes, e.g. track-by,
+	 * transition-mode, etc...
+	 */
+
+	Directive.prototype._setupParams = function () {
+	  if (!this.params) {
+	    return
+	  }
+	  var params = this.params
+	  // swap the params array with a fresh object.
+	  this.params = Object.create(null)
+	  var i = params.length
+	  var key, val, mappedKey
+	  while (i--) {
+	    key = params[i]
+	    mappedKey = _.camelize(key)
+	    val = _.attr(this.el, key)
+	    if (val != null) {
+	      // static
+	      this.params[mappedKey] = val === '' ? true : val
+	    } else {
+	      // dynamic
+	      val = _.getBindAttr(this.el, key)
+	      if (val != null) {
+	        this._setupParamWatcher(mappedKey, val)
+	      }
+	    }
+	  }
+	}
+
+	/**
+	 * Setup a watcher for a dynamic param.
+	 *
+	 * @param {String} key
+	 * @param {String} expression
+	 */
+
+	Directive.prototype._setupParamWatcher = function (key, expression) {
+	  var self = this
+	  var called = false
+	  var unwatch = (this._scope || this.vm).$watch(expression, function (val, oldVal) {
+	    self.params[key] = val
+	    // since we are in immediate mode,
+	    // only call the param change callbacks if this is not the first update.
+	    if (called) {
+	      var cb = self.paramWatchers && self.paramWatchers[key]
+	      if (cb) {
+	        cb.call(self, val, oldVal)
+	      }
+	    } else {
+	      called = true
+	    }
+	  }, {
+	    immediate: true
+	  })
+	  ;(this._paramUnwatchFns || (this._paramUnwatchFns = [])).push(unwatch)
 	}
 
 	/**
@@ -9541,30 +9686,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	    this.update(handler)
 	    return true
 	  }
-	}
-
-	/**
-	 * Check for an attribute directive param, e.g. lazy
-	 *
-	 * @param {String} name
-	 * @return {String}
-	 */
-
-	Directive.prototype.param = function (name) {
-	  var param = _.attr(this.el, name)
-	  if (param != null) {
-	    param = (this._scope || this.vm).$interpolate(param)
-	  } else {
-	    param = _.getBindAttr(this.el, name)
-	    if (param != null) {
-	      param = (this._scope || this.vm).$eval(param)
-	      ("development") !== 'production' && _.log(
-	        'You are using bind- syntax on "' + name + '", which ' +
-	        'is a directive param. It will be evaluated only once.'
-	      )
-	    }
-	  }
-	  return param
 	}
 
 	/**
@@ -9635,13 +9756,21 @@ return /******/ (function(modules) { // webpackBootstrap
 	      this._watcher.teardown()
 	    }
 	    var listeners = this._listeners
+	    var i
 	    if (listeners) {
-	      for (var i = 0; i < listeners.length; i++) {
+	      i = listeners.length
+	      while (i--) {
 	        _.off(this.el, listeners[i][0], listeners[i][1])
 	      }
 	    }
-	    this.vm = this.el =
-	    this._watcher = this._listeners = null
+	    var unwatchFns = this._paramUnwatchFns
+	    if (unwatchFns) {
+	      i = unwatchFns.length
+	      while (i--) {
+	        unwatchFns[i]()
+	      }
+	    }
+	    this.vm = this.el = this._watcher = this._listeners = null
 	  }
 	}
 
@@ -9649,7 +9778,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 63 */
+/* 62 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -9748,9 +9877,10 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 64 */
+/* 63 */
 /***/ function(module, exports, __webpack_require__) {
 
+	var _ = __webpack_require__(1)
 	var Watcher = __webpack_require__(40)
 	var Path = __webpack_require__(43)
 	var textParser = __webpack_require__(6)
@@ -9805,7 +9935,7 @@ return /******/ (function(modules) { // webpackBootstrap
 	 */
 
 	exports.$delete = function (key) {
-	  this._data.$delete(key)
+	  _.delete(this._data, key)
 	}
 
 	/**
@@ -9927,11 +10057,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 65 */
+/* 64 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-	var transition = __webpack_require__(22)
+	var transition = __webpack_require__(9)
 
 	/**
 	 * Convenience on-instance nextTick. The callback is
@@ -10026,22 +10156,19 @@ return /******/ (function(modules) { // webpackBootstrap
 	  // if we are not in document, no need to check
 	  // for transitions
 	  if (!inDoc) withTransition = false
-	  var op
 	  var self = this
 	  var realCb = function () {
 	    if (inDoc) self._callHook('detached')
 	    if (cb) cb()
 	  }
-	  if (
-	    this._isFragment &&
-	    !this._blockFragment.hasChildNodes()
-	  ) {
-	    op = withTransition === false
-	      ? append
-	      : transition.removeThenAppend
-	    blockOp(this, this._blockFragment, op, realCb)
+	  if (this._isFragment) {
+	    _.removeNodeRange(
+	      this._fragmentStart,
+	      this._fragmentEnd,
+	      this, this._fragment, realCb
+	    )
 	  } else {
-	    op = withTransition === false
+	    var op = withTransition === false
 	      ? remove
 	      : transition.remove
 	    op(this.$el, this, realCb)
@@ -10065,14 +10192,17 @@ return /******/ (function(modules) { // webpackBootstrap
 	  target = query(target)
 	  var targetIsDetached = !_.inDoc(target)
 	  var op = withTransition === false || targetIsDetached
-	    ? op1
-	    : op2
+	      ? op1
+	      : op2
 	  var shouldCallHook =
 	    !targetIsDetached &&
 	    !vm._isAttached &&
 	    !_.inDoc(vm.$el)
 	  if (vm._isFragment) {
-	    blockOp(vm, target, op, cb)
+	    _.mapNodeRange(vm._fragmentStart, vm._fragmentEnd, function (node) {
+	      op(node, target, vm)
+	    })
+	    cb && cb()
 	  } else {
 	    op(vm.$el, target, vm, cb)
 	  }
@@ -10080,28 +10210,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	    vm._callHook('attached')
 	  }
 	  return vm
-	}
-
-	/**
-	 * Execute a transition operation on a fragment instance,
-	 * iterating through all its block nodes.
-	 *
-	 * @param {Vue} vm
-	 * @param {Node} target
-	 * @param {Function} op
-	 * @param {Function} cb
-	 */
-
-	function blockOp (vm, target, op, cb) {
-	  var current = vm._fragmentStart
-	  var end = vm._fragmentEnd
-	  var next
-	  while (next !== end) {
-	    next = current.nextSibling
-	    op(current, target, vm)
-	    current = next
-	  }
-	  op(end, target, vm, cb)
 	}
 
 	/**
@@ -10159,7 +10267,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 66 */
+/* 65 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
@@ -10334,37 +10442,11 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 /***/ },
-/* 67 */
+/* 66 */
 /***/ function(module, exports, __webpack_require__) {
 
 	var _ = __webpack_require__(1)
-
-	/**
-	 * Create a child instance.
-	 *
-	 * @param {Object} opts
-	 * @param {Function} [BaseCtor]
-	 * @return {Vue}
-	 * @public
-	 */
-
-	exports.$addChild = function (opts, BaseCtor) {
-	  var ChildVue = BaseCtor || _.Vue
-	  var parent = this
-	  opts = opts || {}
-	  opts._parent = parent
-	  opts._root = parent.$root
-	  var child = new ChildVue(opts)
-	  return child
-	}
-
-
-/***/ },
-/* 68 */
-/***/ function(module, exports, __webpack_require__) {
-
-	var _ = __webpack_require__(1)
-	var compiler = __webpack_require__(13)
+	var compiler = __webpack_require__(14)
 
 	/**
 	 * Set instance target element and kick off the compilation
@@ -10388,8 +10470,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	    el = document.createElement('div')
 	  }
 	  this._compile(el)
-	  this._isCompiled = true
-	  this._callHook('compiled')
 	  this._initDOMHooks()
 	  if (_.inDoc(this.$el)) {
 	    this._callHook('attached')
