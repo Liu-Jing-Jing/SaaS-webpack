@@ -6,25 +6,7 @@
       
       <div style="margin-bottom: 20px;">
         <label>Button:</label>
-        <el-button>默认按钮</el-button>
-        <el-button type="primary">主要按钮</el-button>
-        <el-button type="success">成功按钮</el-button>
-      </div>
-
-      <div style="margin-bottom: 20px;">
-        <label>Input:</label>
-        <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
-        <p>输入内容: {{ inputValue }}</p>
-      </div>
-
-      <div style="margin-bottom: 20px;">
-        <label>Date Picker:</label>
-        <el-date-picker
-          v-model="dateValue"
-          type="date"
-          placeholder="选择日期">
-        </el-date-picker>
-        <p>选择日期: {{ dateValue }}</p>
+        <el-button type="primary">默认按钮</el-button>
       </div>
     </div>
 

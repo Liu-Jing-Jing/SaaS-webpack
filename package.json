@@ -20,7 +20,7 @@
     "babel-preset-stage-2": "^6.0.0",
     "babel-runtime": "^5.8.0",
     "css-loader": "^0.23.0",
-    "element-ui": "^0.2.1",
+    "element-ui": "^0.1.4",
     "eslint": "^1.10.3",
     "eslint-loader": "^1.1.1",
     "file-loader": "^0.8.4",
