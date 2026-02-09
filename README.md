@@ -1,6 +1,6 @@
-# Meng-zi
+# Meng-zi.com
 - Product Management
-
+- Init 2015-09-25 17:31
 ## Setup
 
 ``` bash
