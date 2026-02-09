@@ -252,12 +252,12 @@
 
     <br />
     <br />
-    <textarea
+    <!-- <textarea
       title="textarea"
       :max="200"
       @change="change"
       placeholder="请填写详细信息"
-    ></textarea>
+    ></textarea> -->
   </div>
 </template>
 
