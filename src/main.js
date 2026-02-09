@@ -1,7 +1,30 @@
-import Vue from 'vue'
+import Vue from './vue-lite'
 import App from './App'
-/* eslint-disable no-new */
 
+// 开启 Vue debug 模式
+// Vue.config.debug = true
+
+import ElementUI from 'element-ui' // 全局引入
+Vue.use(ElementUI)
+// Element UI 按需导入
+import { Button, Input, Form, FormItem, Switch, Table, TableColumn } from 'element-ui'
+
+// 使用 Element UI
+Vue.component('el-button', Button)
+Vue.component('el-input', Input)
+Vue.component('el-form', Form)
+Vue.component('el-form-item', FormItem)
+Vue.component('el-switch', Switch)
+Vue.component('el-table', Table)
+Vue.component('el-table-column', TableColumn)
+
+// 注册 Element UI table 组件需要的 partial 模板
+// 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
+// 避免使用保留 HTML 元素名 "p"，改为 "tpl"
+Vue.partial('template:grid_1_column_1', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_2', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_3', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+/* eslint-disable no-new */
 new Vue({
   el: 'body',
   components: { App }

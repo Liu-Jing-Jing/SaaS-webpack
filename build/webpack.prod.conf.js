@@ -9,7 +9,11 @@ config.plugins = (config.plugins || []).concat([
   }),
   new webpack.optimize.UglifyJsPlugin({
     compress: {
-      warnings: false
+      warnings: false,
+      screw_ie8: false
+    },
+    output: {
+      quote_keys: true
     }
   }),
   new webpack.optimize.OccurenceOrderPlugin()
