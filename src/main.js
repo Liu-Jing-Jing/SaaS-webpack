@@ -24,6 +24,12 @@ Vue.component('el-table-column', TableColumn)
 Vue.partial('template:grid_1_column_1', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
 Vue.partial('template:grid_1_column_2', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
 Vue.partial('template:grid_1_column_3', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_4', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_5', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_6', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_7', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_8', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+Vue.partial('template:grid_1_column_9', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
 /* eslint-disable no-new */
 new Vue({
   el: 'body',
