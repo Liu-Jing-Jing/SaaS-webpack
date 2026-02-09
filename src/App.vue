@@ -43,16 +43,6 @@
         <label>Input:</label>
         <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
         <p>输入内容: {{ inputValue }}</p>
-        <el-select
-          placeholder="请选择"
-          v-model="select">
-          <el-option
-            v-for="option in optionsNormal"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value">
-          </el-option>
-        </el-select>
       </div>
       <el-switch></el-switch>
       <!-- <el-form :model="numberValidateForm" ref="numberValidateForm" label-width="100px" class="demo-ruleForm">
