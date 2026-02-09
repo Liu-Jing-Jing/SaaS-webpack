@@ -17,6 +17,15 @@
           ></option>
         </select>
       </div>
+      <div style="margin-bottom: 20px;" class="flex-def">
+        <el-date-editor
+          type="date"
+          placeholder="选择日期"
+          :picker-options="pickerOptions1"
+          style="width: 200px; margin-right: 10px;"
+        >
+        </el-date-editor>
+      </div>
       <div style="margin-bottom: 20px;">
         <el-table :data="filteredGridData" :stripe="true" border>
           <el-table-column property="id" label="编号"></el-table-column>
@@ -39,12 +48,7 @@
         <el-button type="danger" @click="handleClick">危险按钮</el-button>
       </div>
       <br>
-      <textarea title="textarea" :max=200 @change="change" placeholder="请填写详细信息"></textarea>
-      <div style="margin-bottom: 20px;width:80%">
-        <label>Input:</label>
-        <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
-        <p>输入内容: {{ inputValue }}</p>
-      </div>
+      <!-- <textarea title="textarea" :max=200 @change="change" placeholder="请填写详细信息"></textarea> -->
       <el-switch></el-switch>
       <!-- <el-form :model="numberValidateForm" ref="numberValidateForm" label-width="100px" class="demo-ruleForm">
         <el-form-item
@@ -64,87 +68,13 @@
       </el-form> -->
     </div>
 
-    <!-- Original Components -->
-    <br>
-    <group title="boolean elements">
-      <boolean title="default setting"></boolean>
-      <boolean title="default true" :value=true></boolean>
-    </group>
-    <br>
-    <number description="Default" title="Number"></number>
-    <number description="listen to change events" title="Number" :value=0 :min=0 @change="change"></number>
-    <number description="set width=100 // not work" title="Number" :width=100></number>
-    <number description="set step=0.5" title="Number" :step=0.5></number>
-    <number description="set value=1, min=-5 and max=8" title="Number" :min=-5 :max=8 :value=1></number>
-    <number :value=10 :readonly=true description="set value and readonly" title="Number"></number>
-
-    <group title='used as group element set type="inline"'>
-      <number title="Number" :min=-5 :max=8 :value=1 type="inline"></number>
-      <number title="Number" :min=-5 :max=8 :value=1 type="inline"></number>
-      <div class="weui_cell weui_cell_switch">
-        <div class="weui_cell_hd weui_cell_primary">Other element</div>
-        <div class="weui_cell_ft">
-          <input class="weui_switch" type="checkbox"/>
-        </div>
-      </div>
-    </group>
-    <br/>
-    <br/>
-    <selector description="no placeholder" title="省份" :options="list"></selector>
-    <selector description="with placeholder" placeholder="请选择省份" title="省份" :options="list" @change="changeTextarea"></selector>
-    <selector description="without title" placeholder="请选择省份" :options="list"></selector>
-    <selector description="set value=广西" :selected.sync="selected1" :value.sync="value1" title="省份" :options="list"></selector>
-    <selector description="readonly" selected="广东" :readonly=true title="省份" :options="list"></selector>
-    <group title='used as a group element set type="inline"'>
-      <selector placeholder="请选择省份" title="省份" :options="list" type="inline"></selector>
-      <selector description="set 广西=selected" selected="广西" title="省份" :options="list" type="inline"></selector>
-    </group>
-  <br/>
-  <br/>
-  <group-title>types: default, primary, warn</group-title>
-  <btn>submit</btn>
-  <btn type="primary">Primary</btn>
-  <btn type="warn">Delete</btn>
-  <group-title>disabled</group-title>
-  <btn :disabled=true>disable submit</btn>
-  <btn type="primary" :disabled=true>disable primary</btn>
-  <btn type="warn" :disabled=true>disable Delete</btn>
-
-  <group-title>use :text and :disabled</group-title>
-  <btn :text="submit001" :disabled="disable001" @click="processButton001" type="primary"></btn>
-
-<br>
-<br>
-
- <number description="Default" title="Number"></number>
- <tip>I am a tip.</tip>
-
-  <number description="Default" title="Number"></number>
-  <tip align="center">I am a tip align center.</tip>
-  
-  <br>
-  <br>
-  <dev-tip>单选不需要使用 group</dev-tip>
-  <radio title="default" :options="radio001" @change="change"></radio>
-  <radio title="preselect 'China'" :options="radio001" value="China"></radio>
-
-  <radio :title="'fill mode value is '+radio001Value" :fill_mode=true :options="radio001" :value.sync="radio001Value" @change="change"></radio>
-
-  <radio title="fill mode with custom placeholder and label" :fill_mode=true fill_label="Other" fill_placeholder="填写其他的哦" :options="radio001" @change="change"></radio>
-  <br>
-  <br>
-  <checklist title="default checklist" :options="commonList" :value.sync="checklist001" @change="change"></checklist>
-
-  <checklist title="preselect China and Japan" :options="commonList" :value.sync="checklist002" @change="change"></checklist>
-
-  <checklist title="set max=2" :options="commonList" :value.sync="checklist003" :max=2 @change="change"></checklist>
-
-  <checklist title="set required=false and no min-error will show" :options="commonList" :value.sync="checklist004" :max=2 :required=false @change="change"></checklist>
-
-  <checklist title="set random_order=true" :random_order=true :options="checklist005" :value.sync="checklist005Value" @change="change"></checklist>
+    <!-- MUI Components -->
+    <Home></Home>
+  </div>
 </template>
 
 <script>
+import Home from './views/Home'
 import Number from './components/Number'
 import Selector from './components/Select'
 import Group from './components/Group'
@@ -159,6 +89,7 @@ import Textarea from './components/Textarea'
 
 export default {
   components: {
+    Home,
     Radio,
     Number,
     Selector,
@@ -176,6 +107,30 @@ export default {
       // Element UI 组件数据
       numberValidateForm: {
         age: ''
+      },
+      pickerOptions1: {
+        shortcuts: [
+          {
+            text: '今天',
+            onClick (picker) {
+              picker.$emit('pick', new Date())
+            }
+          }, {
+            text: '昨天',
+            onClick (picker) {
+              const date = new Date()
+              date.setTime(date.getTime() - 3600 * 1000 * 24)
+              picker.$emit('pick', date)
+            }
+          }, {
+            text: '一周前',
+            onClick (picker) {
+              const date = new Date()
+              date.setTime(date.getTime() - 3600 * 1000 * 24 * 7)
+              picker.$emit('pick', date)
+            }
+          }
+        ]
       },
       inputValue: '',
       dateValue: '',
