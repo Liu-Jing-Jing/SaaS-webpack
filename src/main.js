@@ -1,4 +1,4 @@
-import Vue from './vue-lite'
+import Vue from './vue-rc2.js'
 import App from './App'
 
 // 开启 Vue debug 模式
