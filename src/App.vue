@@ -38,7 +38,8 @@
         <el-button type="warning" @click="handleClick">警告按钮</el-button>
         <el-button type="danger" @click="handleClick">危险按钮</el-button>
       </div>
-
+      <br>
+      <textarea title="textarea" :max=200 @change="change" placeholder="请填写详细信息"></textarea>
       <div style="margin-bottom: 20px;width:80%">
         <label>Input:</label>
         <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
@@ -90,7 +91,7 @@
     <br/>
     <br/>
     <selector description="no placeholder" title="省份" :options="list"></selector>
-    <selector description="with placeholder" placeholder="请选择省份" title="省份" :options="list" @change="change"></selector>
+    <selector description="with placeholder" placeholder="请选择省份" title="省份" :options="list" @change="changeTextarea"></selector>
     <selector description="without title" placeholder="请选择省份" :options="list"></selector>
     <selector description="set value=广西" :selected.sync="selected1" :value.sync="value1" title="省份" :options="list"></selector>
     <selector description="readonly" selected="广东" :readonly=true title="省份" :options="list"></selector>
@@ -501,6 +502,9 @@ export default {
     }
   },
   methods: {
+    changeTextarea: function () {
+      console.log('textarea---change event')
+    },
     submitForm: function (formName) {
       this.$refs[formName].validate(function (valid) {
         if (valid) {
