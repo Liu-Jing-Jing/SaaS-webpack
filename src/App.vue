@@ -3,7 +3,7 @@
     <!-- Element UI Components -->
     <div style="padding: 20px;">
       <h3>商品管理列表</h3>
-      <div style="margin-bottom: 20px;">
+      <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
         <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px;"></el-input>
       </div>
