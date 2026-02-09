@@ -6,7 +6,7 @@
       <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
         <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px; margin-right: 10px;"></el-input>
-        <select v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
+        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
           <option value="">选择商品分类</option>
           <option
           
@@ -182,7 +182,9 @@ export default {
       optionsNormal: [
         { label: '南孚电池', value: '南孚电池' },
         { label: '三A扑克牌', value: '三A扑克牌' },
-        { label: '姚记扑克牌', value: '姚记扑克牌' }
+        { label: '热水袋', value: '热水袋' },
+        { label: '充电宝', value: '充电宝' },
+        { label: 'v', value: '数据线' }
       ],
       // 搜索条件
       searchName: '',
