@@ -184,7 +184,7 @@ export default {
         { label: '三A扑克牌', value: '三A扑克牌' },
         { label: '热水袋', value: '热水袋' },
         { label: '充电宝', value: '充电宝' },
-        { label: 'v', value: '数据线' }
+        { label: '数据线', value: '数据线' }
       ],
       // 搜索条件
       searchName: '',
