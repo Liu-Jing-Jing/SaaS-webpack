@@ -5,7 +5,17 @@
       <h3>商品管理列表</h3>
       <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
-        <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px;"></el-input>
+        <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px; margin-right: 10px;"></el-input>
+        <select v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
+          <option value="">选择商品分类</option>
+          <option
+          
+            v-for="option in optionsNormal"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value">
+          ></option>
+        </select>
       </div>
       <div style="margin-bottom: 20px;">
         <el-table :data="filteredGridData" :stripe="true" border>
@@ -33,6 +43,16 @@
         <label>Input:</label>
         <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
         <p>输入内容: {{ inputValue }}</p>
+        <el-select
+          placeholder="请选择"
+          v-model="select">
+          <el-option
+            v-for="option in optionsNormal"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value">
+          </el-option>
+        </el-select>
       </div>
       <el-switch></el-switch>
       <!-- <el-form :model="numberValidateForm" ref="numberValidateForm" label-width="100px" class="demo-ruleForm">
@@ -168,9 +188,16 @@ export default {
       },
       inputValue: '',
       dateValue: '',
+      select: '',
+      optionsNormal: [
+        { label: '南孚电池', value: '南孚电池' },
+        { label: '三A扑克牌', value: '三A扑克牌' },
+        { label: '姚记扑克牌', value: '姚记扑克牌' }
+      ],
       // 搜索条件
       searchName: '',
       searchPrice: '',
+      searchCategory: '',
       // 商品分类
       categories: ['南孚电池', '华泰电池', '金童子电池', '三A扑克牌', '姚记扑克牌', '数据线', '充电宝', '过节红包', '热水袋'],
       // 原有数据
@@ -476,7 +503,8 @@ export default {
       return this.gridData.filter(item => {
         const nameMatch = !this.searchName || item.name.includes(this.searchName)
         const priceMatch = !this.searchPrice || String(item.retailPrice).includes(this.searchPrice)
-        return nameMatch && priceMatch
+        const categoryMatch = !this.searchCategory || item.category === this.searchCategory
+        return nameMatch && priceMatch && categoryMatch
       })
     }
   },
