@@ -2,12 +2,21 @@
   <div id="app">
     <!-- Element UI Components -->
     <div style="padding: 20px;">
-      <h3>Element UI Components</h3>
+      <h3>商品管理列表</h3>
       <div style="margin-bottom: 20px;">
-        <el-table :data="gridData" :stripe="true">
-          <el-table-column property="date" label="日期"></el-table-column>
-          <el-table-column property="name" label="姓名"></el-table-column>
-          <el-table-column property="address" label="地址"></el-table-column>
+        <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
+        <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px;"></el-input>
+      </div>
+      <div style="margin-bottom: 20px;">
+        <el-table :data="filteredGridData" :stripe="true" border>
+          <el-table-column property="id" label="编号"></el-table-column>
+          <el-table-column property="name" label="商品名称"></el-table-column>
+          <el-table-column property="category" label="商品分类"></el-table-column>
+          <el-table-column property="retailPrice" label="零售价"></el-table-column>
+          <el-table-column property="inventory" label="库存"></el-table-column>
+          <el-table-column property="unit" label="单位"></el-table-column>
+          <el-table-column property="entryDate" label="入库日期"></el-table-column>
+          <el-table-column property="barcode" label="条形码"></el-table-column>
         </el-table>
       </div>
       <div style="margin-bottom: 20px;">
@@ -158,6 +167,11 @@ export default {
       },
       inputValue: '',
       dateValue: '',
+      // 搜索条件
+      searchName: '',
+      searchPrice: '',
+      // 商品分类
+      categories: ['南孚电池', '华泰电池', '金童子电池', '三A扑克牌', '姚记扑克牌'],
       // 原有数据
       list: [
         { text: '广东', value: 'gd' },
@@ -165,24 +179,104 @@ export default {
       ],
       gridData: [
         {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
+          id: '10001',
+          name: '南孚电池5号',
+          category: '南孚电池',
+          retailPrice: 2.50,
+          inventory: 500,
+          unit: '节',
+          entryDate: '2024-01-15',
+          barcode: '6901234567890'
         },
         {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
+          id: '10002',
+          name: '南孚电池7号',
+          category: '南孚电池',
+          retailPrice: 2.50,
+          inventory: 450,
+          unit: '节',
+          entryDate: '2024-01-18',
+          barcode: '6901234567891'
         },
         {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
+          id: '10003',
+          name: '华泰电池5号',
+          category: '华泰电池',
+          retailPrice: 1.80,
+          inventory: 600,
+          unit: '节',
+          entryDate: '2024-02-01',
+          barcode: '6902234567890'
         },
         {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
+          id: '10004',
+          name: '华泰电池7号',
+          category: '华泰电池',
+          retailPrice: 1.80,
+          inventory: 550,
+          unit: '节',
+          entryDate: '2024-02-05',
+          barcode: '6902234567891'
+        },
+        {
+          id: '10005',
+          name: '金童子电池5号',
+          category: '金童子电池',
+          retailPrice: 1.50,
+          inventory: 700,
+          unit: '节',
+          entryDate: '2024-02-10',
+          barcode: '6903234567890'
+        },
+        {
+          id: '10006',
+          name: '金童子电池7号',
+          category: '金童子电池',
+          retailPrice: 1.50,
+          inventory: 650,
+          unit: '节',
+          entryDate: '2024-02-15',
+          barcode: '6903234567891'
+        },
+        {
+          id: '10007',
+          name: '三A扑克牌',
+          category: '三A扑克牌',
+          retailPrice: 5.00,
+          inventory: 200,
+          unit: '副',
+          entryDate: '2024-01-20',
+          barcode: '6904234567890'
+        },
+        {
+          id: '10008',
+          name: '姚记扑克牌',
+          category: '姚记扑克牌',
+          retailPrice: 4.50,
+          inventory: 250,
+          unit: '副',
+          entryDate: '2024-01-25',
+          barcode: '6905234567890'
+        },
+        {
+          id: '10009',
+          name: '南孚电池1号',
+          category: '南孚电池',
+          retailPrice: 3.00,
+          inventory: 300,
+          unit: '节',
+          entryDate: '2024-03-01',
+          barcode: '6901234567892'
+        },
+        {
+          id: '10010',
+          name: '华泰电池1号',
+          category: '华泰电池',
+          retailPrice: 2.20,
+          inventory: 350,
+          unit: '节',
+          entryDate: '2024-03-05',
+          barcode: '6902234567892'
         }
       ],
       selected1: '广西',
@@ -199,6 +293,15 @@ export default {
       checklist004: [],
       checklist005: ['01', '02', '03'],
       checklist005Value: []
+    }
+  },
+  computed: {
+    filteredGridData: function () {
+      return this.gridData.filter(item => {
+        const nameMatch = !this.searchName || item.name.includes(this.searchName)
+        const priceMatch = !this.searchPrice || String(item.retailPrice).includes(this.searchPrice)
+        return nameMatch && priceMatch
+      })
     }
   },
   methods: {
