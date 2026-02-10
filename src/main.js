@@ -1,8 +1,8 @@
 import Vue from './vue-rc2.js'
 import App from './App'
 import Home from './views/Home'
-import Demo from './views/Demo'
-import Yi from './views/Profile'
+import Wechat from './views/Demo'
+import Profile from './views/Profile'
 import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true
@@ -44,11 +44,11 @@ router.map({
   '/home': {
     component: Home
   },
-  '/demos': {
-    component: Demo
+  '/demo/wechat': {
+    component: Wechat
   },
-  '/demo/yi': {
-    component: Yi
+  '/demo/me': {
+    component: Profile
   }
 })
 
