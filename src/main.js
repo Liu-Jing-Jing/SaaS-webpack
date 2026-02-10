@@ -13,7 +13,10 @@ import ProductCategory from './views/product-manage/Category'
 import ProductAdd from './views/product-manage/Add'
 import ProductSettings from './views/product-manage/Settings'
 import ProductSafari from './views/product-manage/MainList'
+import i18n from './locals'
 
+// Make i18n instance available globally for language switching
+Vue.prototype.$i18n = i18n
 import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true

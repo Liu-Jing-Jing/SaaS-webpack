@@ -144,6 +144,12 @@
         </tr>
       </tbody>
     </table>
+    <p class="divider">多语言设置</p>
+    <div class="language-switcher">
+      <button @click="switchLanguage('zh')" :class="{ 'active': currentLanguage === 'zh' }">中文</button>
+      <button @click="switchLanguage('en')" :class="{ 'active': currentLanguage === 'en' }">English</button>
+      <button @click="switchLanguage('ja')" :class="{ 'active': currentLanguage === 'ja' }">日本語</button>
+    </div>
   </div>
 </template>
 
@@ -151,12 +157,61 @@
 export default {
   name: 'SafariList',
   data () {
-    return {}
+    return {
+      currentLanguage: 'zh'
+    }
+  },
+  ready: function () {
+    // Initialize current language from i18n instance
+    this.currentLanguage = this.$i18n.locale
+  },
+  methods: {
+    switchLanguage: function (lang) {
+      this.currentLanguage = lang
+      this.$i18n.locale = lang
+    }
   }
 }
 </script>
 
 <style>
+.vux-checker-box {
+  cursor: pointer;
+}
+.checker-popup {
+  background: rgba(255,255,255,0.5);
+}
+.demo1-item {
+  border: 1px solid #ececec;
+  padding: 5px 15px;
+}
+.demo1-item-selected {
+  border: 1px solid #cc8231;
+}
+
+.vux-checker-item {
+  display: inline-block;
+}
+.language-switcher {
+  margin-bottom: 20px;
+  text-align: right;
+}
+
+.language-switcher button {
+  margin-left: 10px;
+  padding: 5px 15px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.language-switcher button.active {
+  background: #1890ff;
+  color: #fff;
+  border-color: #1890ff;
+}
+
 .vux-checker-box {
   cursor: pointer;
 }
