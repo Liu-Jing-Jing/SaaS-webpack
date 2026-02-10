@@ -1,6 +1,9 @@
 import Vue from './vue-rc2.js'
 import App from './App'
-
+import Demo from './views/Home'
+import Home from './views/Home'
+import Yi from './views/Home'
+import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true
 
@@ -34,6 +37,25 @@ Vue.partial('template:grid_1_column_7', '<div class="el-table-cell">{{ $getPrope
 Vue.partial('template:grid_1_column_8', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
 Vue.partial('template:grid_1_column_9', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
 /* eslint-disable no-new */
+Vue.use(Router)
+var router = new Router()
+
+router.map({
+  '/home': {
+    component: Home
+  },
+  '/demos': {
+    component: Demo
+  },
+  '/demo/yi': {
+    component: Yi
+  }
+})
+
+router.redirect({
+  '*': '/news/1'
+})
+
 new Vue({
   el: 'body',
   components: { App }
