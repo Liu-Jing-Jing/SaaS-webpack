@@ -56,7 +56,4 @@ router.redirect({
   '*': '/news/1'
 })
 
-new Vue({
-  el: 'body',
-  components: { App }
-})
+router.start(App, '#app')
