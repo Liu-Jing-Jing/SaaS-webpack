@@ -3,8 +3,15 @@
     <div v-if="isPc">
       我是PC端页面
     </div>
-    <div v-if="!getOSTypes().isPc">
+    <div v-else>
       <group>
+        <cell title="Radio" :is_link=true link="component/radio"></cell>
+        <cell title="Checklist" :is_link=true link="component/checklist"></cell>
+        <cell title="Selector" :is_link=true link="component/selector"></cell>
+        <cell title="Box" :is_link=true link="component/box"></cell>
+        <cell title="Icon" :is_link=true link="component/icon"></cell>
+        <cell title="Date" :is_link=true link="component/date"></cell>
+        <cell title="Switch" :is_link=true link="component/switch"></cell>
         <cell title="微信设置页面" :is_link="true" link="demos"></cell>
         <cell title="小蚁摄像设置" :is_link="true" link="demo/me"></cell>
       </group>
