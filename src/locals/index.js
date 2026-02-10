@@ -4,8 +4,10 @@ import zh from './lang/zh'
 import en from './lang/en'
 import ja from './lang/ja'
 
+// Install vue-i18n plugin
 Vue.use(VueI18n)
 
+// Create i18n instance with vue-i18n 2.0 API
 const i18n = new VueI18n({
   locale: 'zh',
   fallbackLocale: 'zh',
@@ -17,4 +19,3 @@ const i18n = new VueI18n({
 })
 
 export default i18n
-
