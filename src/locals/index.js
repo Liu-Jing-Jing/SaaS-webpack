@@ -4,18 +4,15 @@ import zh from './lang/zh'
 import en from './lang/en'
 import ja from './lang/ja'
 
-// Install vue-i18n plugin
-Vue.use(VueI18n)
-
-// Create i18n instance with vue-i18n 2.0 API
-const i18n = new VueI18n({
-  locale: 'zh',
-  fallbackLocale: 'zh',
-  messages: {
+// set plugin - vue-i18n 2.2.0 for Vue1 uses this API
+Vue.use(VueI18n, {
+  lang: 'zh',
+  locales: {
     zh: zh,
     en: en,
     ja: ja
   }
 })
 
-export default i18n
+// Export VueI18n for use in main.js
+export default VueI18n

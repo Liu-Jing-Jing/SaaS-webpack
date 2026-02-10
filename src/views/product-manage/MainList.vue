@@ -1,24 +1,24 @@
 <template>
   <div class="list-container">
-    <h2 v-t="'message.productManagementList'"></h2>
+    <h2>{{ $t('message.productManagementList') }}</h2>
     <!-- Safari移动端列表 -->
     <table class="full-width">
       <tbody>
         <tr>
-          <th v-t="'message.device'"></th>
-          <th v-t="'message.releaseDate'"></th>
-          <th v-t="'message.initialIOS'"></th>
-          <th v-t="'message.maximumIOS'"></th>
-          <th v-t="'message.minimumSafari'"></th>
-          <th v-t="'message.maximumSafari'"></th>
+          <th>{{ $t('message.device') }}</th>
+          <th>{{ $t('message.releaseDate') }}</th>
+          <th>{{ $t('message.initialIOS') }}</th>
+          <th>{{ $t('message.maximumIOS') }}</th>
+          <th>{{ $t('message.minimumSafari') }}</th>
+          <th>{{ $t('message.maximumSafari') }}</th>
         </tr>
         <tr>
           <td>iPhone 13 Pro / 13 Pro Max</td>
           <td rowspan="2">2021</td>
           <td rowspan="2">15.0</td>
-          <td rowspan="14">15 (<span v-t="'message.latest'"></span>)</td>
+          <td rowspan="14">15 (<span>{{ $t('message.latest') }}</span>)</td>
           <td rowspan="2">15.0</td>
-          <td rowspan="14">15.3 (<span v-t="'message.latest'"></span>)</td>
+          <td rowspan="14">15.3 (<span>{{ $t('message.latest') }}</span>)</td>
         </tr>
         <tr>
           <td>iPhone 13 / 13 mini</td>

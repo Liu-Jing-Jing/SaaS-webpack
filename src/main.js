@@ -13,11 +13,24 @@ import ProductCategory from './views/product-manage/Category'
 import ProductAdd from './views/product-manage/Add'
 import ProductSettings from './views/product-manage/Settings'
 import ProductSafari from './views/product-manage/MainList'
-import i18n from './locals'
-
-// Make i18n instance available globally for language switching
-Vue.prototype.$i18n = i18n
+import './locals'  // Import to install vue-i18n plugin
 import Router from 'vue-router'
+
+// Add $i18n property for Vue1 compatibility
+// This provides a locale getter/setter that works with Vue.config.lang
+Object.defineProperty(Vue.prototype, '$i18n', {
+  get: function () {
+    return {
+      get locale () {
+        return Vue.config.lang
+      },
+      set locale (lang) {
+        Vue.config.lang = lang
+      }
+    }
+  }
+})
+
 // 开启 Vue debug 模式
 // Vue.config.debug = true
 
