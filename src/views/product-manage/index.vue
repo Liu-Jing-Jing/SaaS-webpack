@@ -169,8 +169,9 @@ export default {
   -webkit-box-flex: 1;
   flex: 1;
   overflow-y: auto;
+  overflow-x: auto;
   background-color: #f0f2f5;
-  padding: 24px;
+  /* padding: 24px; */
 }
 
 </style>
