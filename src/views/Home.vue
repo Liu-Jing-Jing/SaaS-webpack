@@ -1,10 +1,11 @@
 <template>
   <div class="home_wrapper">
     <div v-if="isPc">
-      我是PC端页面
+      <Layout />
     </div>
     <div v-else>
       <group>
+        <cell title="Input" :is_link=true link="component/input"></cell>
         <cell title="Radio" :is_link=true link="component/radio"></cell>
         <cell title="Checklist" :is_link=true link="component/checklist"></cell>
         <cell title="Selector" :is_link=true link="component/selector"></cell>
@@ -252,9 +253,11 @@ import Cell from '../components/Cell'
 import Xinput from '../components/Input'
 import Box from '../components/box'
 import Icon from '../components/Icon'
+import Layout from '../views/product-manage/index'
 
 export default {
   components: {
+    Layout,
     Number,
     Selector,
     Group,

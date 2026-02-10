@@ -1,0 +1,163 @@
+<template>
+  <div class="page-container flex-def">
+    <!-- Sidebar -->
+    <div class="ant-aside flex-def flex-zTopBottom">
+      <div class="ant-aside-logo flex-def">
+        <h3>Product Manage</h3>
+      </div>
+      <ul class="ant-menu">
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'list' }" @click="activeMenu = 'list'">
+          <span class="ant-menu-icon">📋</span>
+          <span class="ant-menu-title">产品列表</span>
+        </li>
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'category' }" @click="activeMenu = 'category'">
+          <span class="ant-menu-icon">📁</span>
+          <span class="ant-menu-title">产品分类</span>
+        </li>
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'add' }" @click="activeMenu = 'add'">
+          <span class="ant-menu-icon">➕</span>
+          <span class="ant-menu-title">添加产品</span>
+        </li>
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'settings' }" @click="activeMenu = 'settings'">
+          <span class="ant-menu-icon">⚙️</span>
+          <span class="ant-menu-title">设置</span>
+        </li>
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'safari' }" @click="activeMenu = 'safari'">
+          <span class="ant-menu-icon">🌐</span>
+          <span class="ant-menu-title">Safari兼容列表</span>
+        </li>
+      </ul>
+    </div>
+    <!-- Main Content -->
+    <div class="ant-main">
+      <router-view></router-view>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'ProductManage',
+  data () {
+    return {
+      activeMenu: 'safari'
+    }
+  },
+  ready: function () {
+    console.log('ready')
+    // Initialize route based on current activeMenu
+    this.updateRoute()
+  },
+  watch: {
+    'activeMenu': function (newVal, oldVal) {
+      this.updateRoute()
+    }
+  },
+  methods: {
+    updateRoute: function () {
+      var routeMap = {
+        'list': '/product/list',
+        'category': '/product/category',
+        'add': '/product/add',
+        'settings': '/product/settings',
+        'safari': '/product/safari'
+      }
+      var targetRoute = routeMap[this.activeMenu] || '/product/list'
+      this.$route.router.go(targetRoute)
+    }
+  }
+}
+</script>
+
+
+<style lang="css">
+.page-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ant-aside {
+  width: 200px;
+  background-color: #001529;
+  color: rgba(255, 255, 255, 0.65);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+}
+
+.ant-aside-logo {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #002140;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ant-aside-logo h3 {
+  color: #fff;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.ant-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+  -webkit-box-flex: 1;
+}
+
+.ant-menu-item {
+  height: 48px;
+  line-height: 48px;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: -webkit-box;
+  /* 老版本语法: Safari, iOS, Android browser, older WebKit browsers. */
+  display: -moz-box;
+  /* 老版本语法: Firefox (buggy) */
+  display: -ms-flexbox;
+  /* 混合版本语法: IE 10 */
+  display: -webkit-flex;
+  /* 新版本语法: Chrome 21+ */
+  display: flex;
+  /* 新版本语法: Opera 12.1, Firefox 22+ */
+  align-items: center;
+  font-size: 14px;
+}
+
+.ant-menu-item:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.ant-menu-item.active {
+  color: #fff;
+  background-color: #1890ff;
+}
+
+.ant-menu-icon {
+  margin-right: 12px;
+  font-size: 16px;
+  width: 16px;
+  text-align: center;
+}
+
+.ant-menu-title {
+  -webkit-box-flex: 1;
+  flex: 1;
+}
+
+.ant-main {
+  -webkit-box-flex: 1;
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f0f2f5;
+  padding: 24px;
+}
+
+</style>

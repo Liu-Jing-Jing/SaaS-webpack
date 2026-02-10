@@ -5,7 +5,15 @@ import Wechat from './views/Demo'
 import Profile from './views/Profile'
 import Icon from './views/Icon'
 import SwitchCell from './views/Switch'
+import InputCell from './views/Input'
 import Radio from './views/Radio'
+import ProductManage from './views/product-manage/index'
+import ProductList from './views/product-manage/List'
+import ProductCategory from './views/product-manage/Category'
+import ProductAdd from './views/product-manage/Add'
+import ProductSettings from './views/product-manage/Settings'
+import ProductSafari from './views/product-manage/MainList'
+
 import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true
@@ -44,6 +52,29 @@ Vue.use(Router)
 var router = new Router()
 
 router.map({
+  '/product': {
+    component: ProductManage,
+    subRoutes: {
+      '/list': {
+        component: ProductList
+      },
+      '/category': {
+        component: ProductCategory
+      },
+      '/add': {
+        component: ProductAdd
+      },
+      '/settings': {
+        component: ProductSettings
+      },
+      '/safari': {
+        component: ProductSafari
+      },
+      '/': {
+        component: ProductList
+      }
+    }
+  },
   '/': {
     component: Home
   },
@@ -64,6 +95,9 @@ router.map({
   },
   '/component/radio': {
     component: Radio
+  },
+  '/component/input': {
+    component: InputCell
   }
 })
 
