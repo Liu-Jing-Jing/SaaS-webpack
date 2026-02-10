@@ -40,11 +40,12 @@ export default {
   name: 'ProductManage',
   data () {
     return {
-      activeMenu: this.getMenuFromRoute()
+      activeMenu: 'safari'  // Default value, will be updated in ready()
     }
   },
   ready: function () {
-    console.log('ready')
+    // Initialize activeMenu from current route (now $route is available)
+    this.activeMenu = this.getMenuFromRoute()
     // Initialize route based on current activeMenu
     this.updateRoute()
   },
