@@ -3,6 +3,9 @@ import App from './App'
 import Home from './views/Home'
 import Wechat from './views/Demo'
 import Profile from './views/Profile'
+import Icon from './views/Icon'
+import SwitchCell from './views/Switch'
+import Radio from './views/Radio'
 import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true
@@ -52,6 +55,15 @@ router.map({
   },
   '/demo/me': {
     component: Profile
+  },
+  '/component/icon': {
+    component: Icon
+  },
+  '/component/switch': {
+    component: SwitchCell
+  },
+  '/component/radio': {
+    component: Radio
   }
 })
 

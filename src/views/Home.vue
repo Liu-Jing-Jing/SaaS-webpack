@@ -125,33 +125,6 @@
       </group>
 
       <br />
-      <br />
-
-      <box gap="10px 10px">
-        <icon type="success"></icon>
-        <icon type="info"></icon>
-        <icon type="info_circle"></icon>
-        <icon type="warn"></icon>
-        <icon type="waiting"></icon>
-        <icon type="waiting_circle"></icon>
-        <icon type="safe_success"></icon>
-        <icon type="safe_warn"></icon>
-        <icon type="success_circle"></icon>
-        <icon type="success_no_circle"></icon>
-        <icon type="circle"></icon>
-        <icon type="download"></icon>
-        <icon type="cancel"></icon>
-        <icon type="search"></icon>
-        <icon type="clear"></icon>
-      </box>
-      <box gap="10px 10px">
-        <icon type="success" class="icon_big"></icon>
-        <icon type="info" class="icon_big"></icon>
-        <icon type="safe_success" class="icon_big"></icon>
-        <icon type="safe_warn" class="icon_big"></icon>
-      </box>
-      <br />
-      <br />
 
       <group-title>types: default, primary, warn</group-title>
       <box gap="10px 10px">
@@ -203,10 +176,6 @@
         :options="radio001"
         @change="change"
       ></radio>
-
-      <br />
-      <br />
-
       <checklist
         title="default checklist"
         :options="commonList"
@@ -246,9 +215,6 @@
         @change="change"
       ></checklist>
 
-      <br />
-      <br />
-
       <group title="input element">
         <xinput title="姓名" placeholder="请输入姓名"></xinput>
       </group>
@@ -260,9 +226,6 @@
           keyboard="number"
         ></xinput>
       </group>
-
-      <br />
-      <br />
       <!-- <textarea
         title="textarea"
         :max="200"
