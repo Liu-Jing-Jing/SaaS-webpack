@@ -40,7 +40,7 @@ export default {
   name: 'ProductManage',
   data () {
     return {
-      activeMenu: 'safari'
+      activeMenu: this.getMenuFromRoute()
     }
   },
   ready: function () {
@@ -54,6 +54,18 @@ export default {
     }
   },
   methods: {
+    getMenuFromRoute: function () {
+      // Map current route to activeMenu, default to 'safari' if no secondary route
+      var path = this.$route.path
+      var menuMap = {
+        '/product/list': 'list',
+        '/product/category': 'category',
+        '/product/add': 'add',
+        '/product/settings': 'settings',
+        '/product/safari': 'safari'
+      }
+      return menuMap[path] || 'safari'
+    },
     updateRoute: function () {
       var routeMap = {
         'list': '/product/list',
