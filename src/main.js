@@ -1,8 +1,8 @@
 import Vue from './vue-rc2.js'
 import App from './App'
-import Demo from './views/Home'
 import Home from './views/Home'
-import Yi from './views/Home'
+import Demo from './views/Demo'
+import Yi from './views/Profile'
 import Router from 'vue-router'
 // 开启 Vue debug 模式
 // Vue.config.debug = true
@@ -53,7 +53,7 @@ router.map({
 })
 
 router.redirect({
-  '*': '/news/1'
+  '*': '/home/1'
 })
 
 router.start(App, '#app')
