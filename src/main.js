@@ -56,12 +56,11 @@ Vue.component('el-date-editor', DatePicker)
 // 避免使用保留 HTML 元素名 "p"，改为 "tpl"
 
 // 通用的 partial 模板内容
-var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>';
-
+var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
 // 动态注册所有 grid_1_column_* 的 partial 模板
 // 根据需要调整最大列数
 for (var i = 1; i <= 50; i++) {
-  Vue.partial('template:grid_1_column_' + i, gridCellTemplate);
+  Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
 }
 /* eslint-disable no-new */
 Vue.use(Router)
