@@ -13,6 +13,7 @@ import ProductCategory from './views/product-manage/Category'
 import ProductAdd from './views/product-manage/Add'
 import ProductSettings from './views/product-manage/Settings'
 import ProductSafari from './views/product-manage/MainList'
+import ProductTodo from './views/product-manage/Todo'
 import './locals'  // Import to install vue-i18n plugin
 import Router from 'vue-router'
 
@@ -37,7 +38,7 @@ Object.defineProperty(Vue.prototype, '$i18n', {
 import ElementUI from 'element-ui' // 全局引入
 Vue.use(ElementUI)
 // Element UI 按需导入
-import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker } from 'element-ui'
+import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker, Dialog } from 'element-ui'
 
 // 使用 Element UI
 Vue.component('el-button', Button)
@@ -50,6 +51,7 @@ Vue.component('el-option', Option)
 Vue.component('el-table', Table)
 Vue.component('el-table-column', TableColumn)
 Vue.component('el-date-editor', DatePicker)
+Vue.component('el-dialog', Dialog)
 
 // 注册 Element UI table 组件需要的 partial 模板
 // 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
@@ -84,6 +86,9 @@ router.map({
       },
       '/safari': {
         component: ProductSafari
+      },
+      '/todo': {
+        component: ProductTodo
       },
       '/': {
         component: ProductList

@@ -26,6 +26,10 @@
           <span class="ant-menu-icon">🌐</span>
           <span class="ant-menu-title">Safari兼容列表</span>
         </li>
+        <li class="ant-menu-item" :class="{ 'active': activeMenu === 'todo' }" @click="activeMenu = 'todo'">
+          <span class="ant-menu-icon">✅</span>
+          <span class="ant-menu-title">待办事项</span>
+        </li>
       </ul>
     </div>
     <!-- Main Content -->
@@ -63,7 +67,8 @@ export default {
         '/product/category': 'category',
         '/product/add': 'add',
         '/product/settings': 'settings',
-        '/product/safari': 'safari'
+        '/product/safari': 'safari',
+        '/product/todo': 'todo'
       }
       return menuMap[path] || 'safari'
     },
@@ -73,7 +78,8 @@ export default {
         'category': '/product/category',
         'add': '/product/add',
         'settings': '/product/settings',
-        'safari': '/product/safari'
+        'safari': '/product/safari',
+        'todo': '/product/todo'
       }
       var targetRoute = routeMap[this.activeMenu] || '/product/list'
       this.$route.router.go(targetRoute)
