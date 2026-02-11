@@ -174,7 +174,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .vux-checker-box {
   cursor: pointer;
 }
