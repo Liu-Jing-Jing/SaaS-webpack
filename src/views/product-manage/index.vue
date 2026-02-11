@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container flex-def">
+  <div class="page-container">
     <!-- Sidebar -->
     <div class="ant-aside flex-def flex-zTopBottom">
       <div class="ant-aside-logo flex-def">
