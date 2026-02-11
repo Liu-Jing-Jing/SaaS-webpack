@@ -54,15 +54,15 @@ Vue.component('el-date-editor', DatePicker)
 // 注册 Element UI table 组件需要的 partial 模板
 // 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
 // 避免使用保留 HTML 元素名 "p"，改为 "tpl"
-Vue.partial('template:grid_1_column_1', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_2', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_3', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_4', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_5', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_6', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_7', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_8', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
-Vue.partial('template:grid_1_column_9', '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>')
+
+// 通用的 partial 模板内容
+var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>';
+
+// 动态注册所有 grid_1_column_* 的 partial 模板
+// 根据需要调整最大列数
+for (var i = 1; i <= 50; i++) {
+  Vue.partial('template:grid_1_column_' + i, gridCellTemplate);
+}
 /* eslint-disable no-new */
 Vue.use(Router)
 var router = new Router()
