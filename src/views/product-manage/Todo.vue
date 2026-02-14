@@ -8,14 +8,19 @@
     <div class="todo-form">
       <div class="form-item">
         <label class="form-label">标题</label>
-        <el-input v-model="todoForm.title" placeholder="请输入待办事项标题"></el-input>
+        <el-input :model.sync="todoForm.title" placeholder="请输入待办事项标题"></el-input>
       </div>
       <div class="form-item">
         <label class="form-label">详情</label>
         <el-input
-          v-model="todoForm.detail"
-          type="textarea"
-          :rows="3"
+          :model.sync="todoForm.detail"
+          placeholder="请输入待办事项详情">
+        </el-input>
+      </div>
+      <div class="form-item">
+        <label class="form-label">预期完成时间</label>
+        <el-input
+          :model.sync="todoForm.expectedTime"
           placeholder="请输入待办事项详情">
         </el-input>
       </div>
@@ -25,7 +30,7 @@
           v-model="todoForm.expectedTime"
           type="datetime"
           placeholder="选择日期时间"
-          format="yyyy-MM-dd HH:mm:ss">
+          format="YYYY-MM-dd HH:mm:ss">
         </el-date-editor>
       </div>
       <div class="form-item">
@@ -36,22 +41,10 @@
     <!-- Todo List Table -->
     <div class="todo-list">
       <el-table :data="todoList" style="width: 100%" border>
-        <el-table-column prop="createTime" label="创建时间" width="180">
-          <template scope="scope">
-            {{ scope.row.createTime }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="标题" width="200">
-          <template scope="scope">
-            {{ scope.row.title }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="detail" label="详情">
-          <template scope="scope">
-            {{ scope.row.detail }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="expectedTime" label="预期完成时间" width="180">
+        <el-table-column property="createTime" label="创建时间"></el-table-column>
+        <el-table-column property="title" label="标题"></el-table-column>
+        <el-table-column property="detail" label="详情"></el-table-column>
+        <el-table-column property="expectedTime" label="预期完成时间">
           <template scope="scope">
             {{ scope.row.expectedTime }}
           </template>
@@ -83,6 +76,9 @@ export default {
     this.loadTodos()
   },
   methods: {
+    $message: function () {
+      alert('提示')
+    },
     // 格式化日期时间
     formatDateTime: function (date) {
       if (!date) return ''
