@@ -184,6 +184,7 @@ export default {
 <style lang="css">
 .todo-container {
   padding: 24px;
+  -webkit-box-flex: 1;
   background-color: #fff;
   min-height: 100%;
 }

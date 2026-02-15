@@ -33,7 +33,7 @@
       </ul>
     </div>
     <!-- Main Content -->
-    <div class="ant-main">
+    <div class="ant-main ">
       <router-view></router-view>
     </div>
   </div>
@@ -92,8 +92,10 @@ export default {
 <style lang="css">
 .page-container {
   display: flex;
+  display: -webkit-box;
   height: 100vh;
   overflow: hidden;
+  -webkit-box-flex: 1;
 }
 
 .ant-aside {
@@ -108,6 +110,8 @@ export default {
 .ant-aside-logo {
   height: 64px;
   display: flex;
+  padding: 24px 10px 0 24px;
+  display: -webkit-box;
   align-items: center;
   justify-content: center;
   background-color: #002140;
@@ -172,12 +176,12 @@ export default {
 }
 
 .ant-main {
-  -webkit-box-flex: 1;
   flex: 1;
   overflow-y: auto;
   overflow-x: auto;
   background-color: #f0f2f5;
-  /* padding: 24px; */
+  margin-right: 24px;
+  width: 85%;
 }
 
 </style>

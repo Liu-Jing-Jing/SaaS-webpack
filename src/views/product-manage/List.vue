@@ -6,7 +6,7 @@
       <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
         <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px; margin-right: 10px;"></el-input>
-        <select v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
+        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
           <option value="">选择商品分类</option>
           <option
           
