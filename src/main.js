@@ -1,5 +1,45 @@
+// Browser detection utility
+function detectBrowser () {
+  var ua = navigator.userAgent
+  var browser = {
+    name: 'Unknown',
+    version: '0',
+    isSupported: false,
+    useLegacy: false
+  }
+  // Detect Safari
+  if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
+    browser.name = 'Safari'
+    var match = ua.match(/Version\/(\d+\.\d+)/)
+    if (match) {
+      browser.version = match[1]
+      // Safari 5.1 and below use legacy mode
+      var majorVersion = parseInt(browser.version.split('.')[0], 10)
+      browser.useLegacy = majorVersion <= 5
+      browser.isSupported = true
+    }
+  } else if (/Chrome/.test(ua)) {
+    browser.name = 'Chrome'
+    var match2 = ua.match(/Chrome\/(\d+\.\d+)/)
+    if (match2) {
+      browser.version = match2[1]
+      browser.isSupported = true
+    }
+  }
+
+  return browser
+}
+
+// Detect browser early
+var browserInfo = detectBrowser()
+
+// Alert if browser is not supported
+if (!browserInfo.isSupported) {
+  alert('本应用仅支持 Chrome 和 Safari 浏览器。\nThis application only supports Chrome and Safari browsers.')
+}
+
 import Vue from './vue-rc2.js'
-import App from './App'
+import App from './App_legacy'
 import Home from './views/Home'
 import Wechat from './views/Demo'
 import Profile from './views/Profile'
@@ -158,4 +198,13 @@ router.redirect({
   '*': '/home/1'
 })
 
-router.start(App, '#app')
+if (browserInfo.useLegacy) {
+  var app = new Vue({
+    el: 'body',
+    components: { App }
+  })
+  typeof app
+} else {
+  // 新浏览器
+  router.start(require('./App.vue'), '#app')
+}
