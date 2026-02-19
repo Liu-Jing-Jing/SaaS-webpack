@@ -109,7 +109,7 @@ export default {
         return
       }
       var newTodo = {
-        createTime: this.formatDateTime(new Date()),
+        createTime: toString(new Date()),
         title: this.todoForm.title,
         detail: this.todoForm.detail || '',
         expectedTime: this.formatDateTime(this.todoForm.expectedTime)
