@@ -19,7 +19,7 @@
           <span class="ant-menu-title">添加产品</span>
         </li>
         <li class="ant-menu-item" :class="{ 'active': activeMenu === 'settings' }" @click="activeMenu = 'settings'">
-          <span class="ant-menu-icon">⚙️</span>
+          <span class="ant-menu-icon">🔧</span>
           <span class="ant-menu-title">设置</span>
         </li>
         <li class="ant-menu-item" :class="{ 'active': activeMenu === 'safari' }" @click="activeMenu = 'safari'">
