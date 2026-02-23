@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="page-container flex-def">
     <!-- Sidebar -->
     <div class="ant-aside flex-def flex-zTopBottom">
       <div class="ant-aside-logo flex-def">
@@ -33,7 +33,7 @@
       </ul>
     </div>
     <!-- Main Content -->
-    <div class="ant-main ">
+    <div class="ant-main flex-def">
       <router-view></router-view>
     </div>
   </div>
@@ -177,11 +177,10 @@ export default {
 
 .ant-main {
   flex: 1;
+  -webkit-box-flex: 1;
   overflow-y: auto;
   overflow-x: auto;
   background-color: #f0f2f5;
-  margin-right: 24px;
-  width: 85%;
 }
 
 </style>

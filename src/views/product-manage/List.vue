@@ -1,5 +1,5 @@
 <template>
-  <div class="product-list">
+  <div class="product-list flex-def">
     <h2>产品价格列表</h2>
     <!-- Element UI Components -->
     <div>
@@ -49,6 +49,7 @@
 </template>
 
 <script>
+import Vue from '../../vue-rc2'
 export default {
   name: 'ProductList',
   data () {
@@ -389,6 +390,15 @@ export default {
         const categoryMatch = !this.searchCategory || item.category === this.searchCategory
         return nameMatch && priceMatch && categoryMatch
       })
+    }
+  },
+  created () {
+    // 通用的 partial 模板内容
+    var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
+    // 动态注册所有 grid_1_column_* 的 partial 模板
+    // 根据需要调整最大列数
+    for (var i = 1; i <= 10; i++) {
+      Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
     }
   },
   methods: {

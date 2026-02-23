@@ -73,10 +73,10 @@ Object.defineProperty(Vue.prototype, '$i18n', {
 })
 
 // 开启 Vue debug 模式
-// Vue.config.debug = true
+Vue.config.debug = true
 
-import ElementUI from 'element-ui' // 全局引入
-Vue.use(ElementUI)
+// import ElementUI from 'element-ui' // 全局引入
+// Vue.use(ElementUI)
 // Element UI 按需导入
 import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker, Dialog } from 'element-ui'
 
@@ -97,13 +97,6 @@ Vue.component('el-dialog', Dialog)
 // 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
 // 避免使用保留 HTML 元素名 "p"，改为 "tpl"
 
-// 通用的 partial 模板内容
-var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
-// 动态注册所有 grid_1_column_* 的 partial 模板
-// 根据需要调整最大列数
-for (var i = 1; i <= 50; i++) {
-  Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
-}
 /* eslint-disable no-new */
 Vue.use(Router)
 var router = new Router()
