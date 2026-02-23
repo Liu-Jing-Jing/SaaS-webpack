@@ -18,7 +18,7 @@
       </div>
       <div class="table_wrapper">
         <el-table :data="filteredGridData" :stripe="true" border>
-          <el-table-column property="id" label="编号"></el-table-column>
+          <!-- <el-table-column property="id" label="编号"></el-table-column> -->
           <el-table-column property="name" label="商品名称"></el-table-column>
           <el-table-column property="category" label="商品分类"></el-table-column>
           <el-table-column property="retailPrice" label="零售价"></el-table-column>
@@ -414,6 +414,15 @@ export default {
         const categoryMatch = !this.searchCategory || item.category === this.searchCategory
         return nameMatch && priceMatch && categoryMatch
       })
+    }
+  },
+  created () {
+    // 通用的 partial 模板内容
+    var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
+    // 动态注册所有 grid_1_column_* 的 partial 模板
+    // 根据需要调整最大列数
+    for (var i = 1; i <= 10; i++) {
+      Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
     }
   },
   methods: {
