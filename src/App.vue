@@ -1,129 +1,9 @@
 <template>
-  <div id="app">
-    <!-- Element UI Components -->
-    <div style="padding: 20px;">
-      <h3>Element UI Components</h3>
-      <div style="margin-bottom: 20px;">
-        <el-table :data="gridData" :stripe="true">
-          <el-table-column property="date" label="日期"></el-table-column>
-          <el-table-column property="name" label="姓名"></el-table-column>
-          <el-table-column property="address" label="地址"></el-table-column>
-        </el-table>
-      </div>
-      <div style="margin-bottom: 20px;">
-        <label>Button:</label>
-        <el-button title="test" @click="handleClick">默认按钮</el-button>
-        <el-button type="primary" @click="handleClick">主要按钮</el-button>
-        <el-button type="success" @click="handleClick">成功按钮</el-button>
-        <el-button type="warning" @click="handleClick">警告按钮</el-button>
-        <el-button type="danger" @click="handleClick">危险按钮</el-button>
-      </div>
-
-      <div style="margin-bottom: 20px;width:80%">
-        <label>Input:</label>
-        <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
-        <p>输入内容: {{ inputValue }}</p>
-      </div>
-      <el-switch></el-switch>
-      <!-- <el-form :model="numberValidateForm" ref="numberValidateForm" label-width="100px" class="demo-ruleForm">
-        <el-form-item
-          label="年龄"
-          prop="age"
-          :rules="[
-            { required: true, message: '年龄不能为空'},
-            { type: 'number', message: '年龄必须为数字值'}
-          ]"
-        >
-          <el-input type="age" v-model="numberValidateForm.age" auto-complete="off"></el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="submitForm('numberValidateForm')">提交</el-button>
-          <el-button @click="resetForm('numberValidateForm')">重置</el-button>
-        </el-form-item>
-      </el-form> -->
-    </div>
-
-    <!-- Original Components -->
-    <br>
-    <group title="boolean elements">
-      <boolean title="default setting"></boolean>
-      <boolean title="default true" :value=true></boolean>
-    </group>
-    <br>
-    <number description="Default" title="Number"></number>
-    <number description="listen to change events" title="Number" :value=0 :min=0 @change="change"></number>
-    <number description="set width=100 // not work" title="Number" :width=100></number>
-    <number description="set step=0.5" title="Number" :step=0.5></number>
-    <number description="set value=1, min=-5 and max=8" title="Number" :min=-5 :max=8 :value=1></number>
-    <number :value=10 :readonly=true description="set value and readonly" title="Number"></number>
-
-    <group title='used as group element set type="inline"'>
-      <number title="Number" :min=-5 :max=8 :value=1 type="inline"></number>
-      <number title="Number" :min=-5 :max=8 :value=1 type="inline"></number>
-      <div class="weui_cell weui_cell_switch">
-        <div class="weui_cell_hd weui_cell_primary">Other element</div>
-        <div class="weui_cell_ft">
-          <input class="weui_switch" type="checkbox"/>
-        </div>
-      </div>
-    </group>
-    <br/>
-    <br/>
-    <selector description="no placeholder" title="省份" :options="list"></selector>
-    <selector description="with placeholder" placeholder="请选择省份" title="省份" :options="list" @change="change"></selector>
-    <selector description="without title" placeholder="请选择省份" :options="list"></selector>
-    <selector description="set value=广西" :selected.sync="selected1" :value.sync="value1" title="省份" :options="list"></selector>
-    <selector description="readonly" selected="广东" :readonly=true title="省份" :options="list"></selector>
-    <group title='used as a group element set type="inline"'>
-      <selector placeholder="请选择省份" title="省份" :options="list" type="inline"></selector>
-      <selector description="set 广西=selected" selected="广西" title="省份" :options="list" type="inline"></selector>
-    </group>
-  <br/>
-  <br/>
-  <group-title>types: default, primary, warn</group-title>
-  <btn>submit</btn>
-  <btn type="primary">Primary</btn>
-  <btn type="warn">Delete</btn>
-  <group-title>disabled</group-title>
-  <btn :disabled=true>disable submit</btn>
-  <btn type="primary" :disabled=true>disable primary</btn>
-  <btn type="warn" :disabled=true>disable Delete</btn>
-
-  <group-title>use :text and :disabled</group-title>
-  <btn :text="submit001" :disabled="disable001" @click="processButton001" type="primary"></btn>
-
-<br>
-<br>
-
- <number description="Default" title="Number"></number>
- <tip>I am a tip.</tip>
-
-  <number description="Default" title="Number"></number>
-  <tip align="center">I am a tip align center.</tip>
-  
-  <br>
-  <br>
-  <dev-tip>单选不需要使用 group</dev-tip>
-  <radio title="default" :options="radio001" @change="change"></radio>
-  <radio title="preselect 'China'" :options="radio001" value="China"></radio>
-
-  <radio :title="'fill mode value is '+radio001Value" :fill_mode=true :options="radio001" :value.sync="radio001Value" @change="change"></radio>
-
-  <radio title="fill mode with custom placeholder and label" :fill_mode=true fill_label="Other" fill_placeholder="填写其他的哦" :options="radio001" @change="change"></radio>
-  <br>
-  <br>
-  <checklist title="default checklist" :options="commonList" :value.sync="checklist001" @change="change"></checklist>
-
-  <checklist title="preselect China and Japan" :options="commonList" :value.sync="checklist002" @change="change"></checklist>
-
-  <checklist title="set max=2" :options="commonList" :value.sync="checklist003" :max=2 @change="change"></checklist>
-
-  <checklist title="set required=false and no min-error will show" :options="commonList" :value.sync="checklist004" :max=2 :required=false @change="change"></checklist>
-
-  <checklist title="set random_order=true" :random_order=true :options="checklist005" :value.sync="checklist005Value" @change="change"></checklist>
+  <router-view  transition transition-mode="out-in"></router-view>
 </template>
 
 <script>
+import Home from './views/Home'
 import Number from './components/Number'
 import Selector from './components/Select'
 import Group from './components/Group'
@@ -138,6 +18,7 @@ import Textarea from './components/Textarea'
 
 export default {
   components: {
+    Home,
     Radio,
     Number,
     Selector,
@@ -152,39 +33,6 @@ export default {
   },
   data: function () {
     return {
-      // Element UI 组件数据
-      numberValidateForm: {
-        age: ''
-      },
-      inputValue: '',
-      dateValue: '',
-      // 原有数据
-      list: [
-        { text: '广东', value: 'gd' },
-        { text: '广西', value: 'gx' }
-      ],
-      gridData: [
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }
-      ],
       selected1: '广西',
       value1: '',
       submit001: 'click me',
@@ -201,31 +49,14 @@ export default {
       checklist005Value: []
     }
   },
-  methods: {
-    submitForm: function (formName) {
-      this.$refs[formName].validate(function (valid) {
-        if (valid) {
-          alert('submit!')
-        } else {
-          console.log('error submit!!')
-          return false
-        }
+  computed: {
+    filteredGridData: function () {
+      return this.gridData.filter(item => {
+        const nameMatch = !this.searchName || item.name.includes(this.searchName)
+        const priceMatch = !this.searchPrice || String(item.retailPrice).includes(this.searchPrice)
+        const categoryMatch = !this.searchCategory || item.category === this.searchCategory
+        return nameMatch && priceMatch && categoryMatch
       })
-    },
-    resetForm: function (formName) {
-      this.$refs[formName].resetFields()
-    },
-    handleClick: function () {
-      alert('按钮被点击了！')
-    },
-    change: function (value) {
-      console.log('change:', value, 'parent value:', this.selected1)
-      console.log('parent value1', this.value1)
-      this.selected1 = value
-    },
-    processButton001: function () {
-      this.submit001 = 'processing'
-      this.disable001 = true
     }
   }
 }

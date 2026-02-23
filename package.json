@@ -3,13 +3,16 @@
   "description": "A boilerplate for vue projects",
   "private": true,
   "scripts": {
-    "dev": "webpack-dev-server --inline --hot --no-info --config build/webpack.dev.conf.js",
+    "dev": "webpack-dev-server --inline --hot --config build/webpack.dev.conf.js",
     "build": "webpack --progress --hide-modules --config build/webpack.prod.conf.js",
     "test": "karma start build/karma.conf.js --single-run"
   },
   "dependencies": {
     "lodash": "<=4.3.0",
-    "vue": "<=1.0.0"
+    "validator": "^3.39.0",
+    "vue": "<=1.0.0",
+    "vue-i18n": "^2.2.0",
+    "vue-router": "<=0.7.0"
   },
   "devDependencies": {
     "babel-core": "^6.0.0",
