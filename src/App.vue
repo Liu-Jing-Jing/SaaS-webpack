@@ -124,7 +124,6 @@
 </template>
 
 <script>
-import Hello from './components/Hello'
 import Number from './components/Number'
 import Selector from './components/Select'
 import Group from './components/Group'
@@ -135,10 +134,10 @@ import GroupTitle from './components/Group-title'
 import DevTip from './components/Dev-tip'
 import Radio from './components/Radio'
 import Checklist from './components/Checklist'
+import Textarea from './components/Textarea'
 
 export default {
   components: {
-    Hello,
     Radio,
     Number,
     Selector,
@@ -148,7 +147,8 @@ export default {
     Boolean,
     DevTip,
     GroupTitle,
-    Checklist
+    Checklist,
+    Textarea
   },
   data: function () {
     return {

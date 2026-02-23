@@ -17,8 +17,8 @@ import Base from '../lib/base'
 import GroupTitle from './Group-title'
 export default {
 	minxins: [Base],
-	components:{
-		GroupTitle 
+	components: {
+		GroupTitle
 	},
 	props: {
 		title: {
@@ -42,19 +42,19 @@ export default {
 		}
 	},
 	watch: {
-		value: function(newVal){
-			if(this.value.length>200){
-				this.value = newVal.slice(0,200)
+		value: function (newVal) {
+			if (this.value.length > 200) {
+				this.value = newVal.slice(0, 200)
 			}
-			this.$dispatch('change',this.value)
+			this.$dispatch('change', this.value)
 		}
 	},
 	computed: {
-		count: function(){
+		count: function () {
 			return this.value.length
 		}
 	},
-	data(){
+	data () {
 		return {}
 	}
 }
