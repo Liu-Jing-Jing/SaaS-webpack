@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import Home from './views/Home'
+import Vue from './vue-rc2'
 import Number from './components/Number'
 import Selector from './components/Select'
 import Group from './components/Group'
@@ -49,7 +49,6 @@ import Textarea from './components/Textarea'
 
 export default {
   components: {
-    Home,
     Radio,
     Number,
     Selector,
