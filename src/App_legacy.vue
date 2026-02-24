@@ -415,7 +415,7 @@ export default {
       })
     }
   },
-  created () {
+  beforeCompile () {
     // 通用的 partial 模板内容
     var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
     // 动态注册所有 grid_1_column_* 的 partial 模板
@@ -423,6 +423,9 @@ export default {
     for (var i = 1; i <= 10; i++) {
       Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
     }
+  },
+  mounted () {
+    alert(navigator.userAgent)
   },
   methods: {
     changeTextarea: function () {
