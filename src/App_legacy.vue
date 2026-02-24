@@ -426,14 +426,14 @@ export default {
   },
   methods: {
     changeTextarea: function () {
-      console.log('textarea---change event')
+      // console.log('textarea---change event')
     },
     submitForm: function (formName) {
       this.$refs[formName].validate(function (valid) {
         if (valid) {
           alert('submit!')
         } else {
-          console.log('error submit!!')
+          // console.log('error submit!!')
           return false
         }
       })
@@ -445,8 +445,8 @@ export default {
       alert('按钮被点击了！')
     },
     change: function (value) {
-      console.log('change:', value, 'parent value:', this.selected1)
-      console.log('parent value1', this.value1)
+      // console.log('change:', value, 'parent value:', this.selected1)
+      // console.log('parent value1', this.value1)
       this.selected1 = value
     },
     processButton001: function () {

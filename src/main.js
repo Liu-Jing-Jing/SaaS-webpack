@@ -159,23 +159,23 @@ router.map({
 const beforeEachGuards = [
   // 认证守卫 - 检查用户是否已登录
   function (transition) {
-    console.log('[beforeEach] Navigation to:', transition.to.path)
+    // console.log('[beforeEach] Navigation to:', transition.to.path)
     // 可以在这里添加认证逻辑
-    console.log(transition)
+    // console.log(transition)
     // 例如: if (!isAuthenticated) transition.redirect('/login')
     transition.next()
   },
   // 权限守卫 - 检查用户是否有访问权限
   function (transition) {
-    console.log('[beforeEach] Checking permissions for:', transition.to.path)
-    console.log(transition)
+    // console.log('[beforeEach] Checking permissions for:', transition.to.path)
+    // console.log(transition)
     // 可以在这里添加权限检查逻辑
     transition.next()
   },
   // 页面标题守卫 - 设置页面标题
   function (transition) {
-    console.log('[beforeEach] Setting page title for:', transition.to.path)
-    console.log(transition)
+    // console.log('[beforeEach] Setting page title for:', transition.to.path)
+    // console.log(transition)
     // 可以在这里设置 document.title
     transition.next()
   }
