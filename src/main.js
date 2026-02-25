@@ -13,9 +13,13 @@ function detectBrowser () {
     var match = ua.match(/Version\/(\d+\.\d+)/)
     if (match) {
       browser.version = match[1]
-      // Safari 5.1 and below use legacy mode
-      var majorVersion = parseInt(browser.version.split('.')[0], 10)
-      browser.useLegacy = majorVersion <= 5
+      // Safari versions before 5.1 (5.0.x, 4.x, etc.) use legacy mode
+      // Safari 5.1 and above use App.vue
+      var versionParts = browser.version.split('.')
+      var majorVersion = parseInt(versionParts[0], 10)
+      var minorVersion = versionParts.length > 1 ? parseInt(versionParts[1], 10) : 0
+      // Compare version: use legacy if version < 5.1
+      browser.useLegacy = (majorVersion < 5) || (majorVersion === 5 && minorVersion < 1)
       browser.isSupported = true
     }
   } else if (/Chrome/.test(ua)) {
