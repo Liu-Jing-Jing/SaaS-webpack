@@ -100,7 +100,10 @@ Vue.component('el-dialog', Dialog)
 // 注册 Element UI table 组件需要的 partial 模板
 // 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
 // 避免使用保留 HTML 元素名 "p"，改为 "tpl"
-
+var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
+for (var i = 1; i < 20; i++) {
+  Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
+}
 /* eslint-disable no-new */
 Vue.use(Router)
 var router = new Router()
@@ -164,6 +167,8 @@ const beforeEachGuards = [
   // 认证守卫 - 检查用户是否已登录
   function (transition) {
     // console.log('[beforeEach] Navigation to:', transition.to.path)
+    if (transition.to.path === '/product/list') {
+    }
     // 可以在这里添加认证逻辑
     // console.log(transition)
     // 例如: if (!isAuthenticated) transition.redirect('/login')

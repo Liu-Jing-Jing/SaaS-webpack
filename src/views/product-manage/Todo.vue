@@ -109,7 +109,7 @@ export default {
         return
       }
       var newTodo = {
-        createTime: toString(new Date()),
+        createTime: this.formatDateTime(new Date()),
         title: this.todoForm.title,
         detail: this.todoForm.detail || '',
         expectedTime: this.formatDateTime(this.todoForm.expectedTime)
@@ -184,6 +184,8 @@ export default {
 <style lang="css">
 .todo-container {
   padding: 24px;
+  flex: 1;
+  -webkit-flex: 1;
   -webkit-box-flex: 1;
   background-color: #fff;
   min-height: 100%;

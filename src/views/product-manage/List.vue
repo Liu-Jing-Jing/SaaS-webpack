@@ -1,5 +1,5 @@
 <template>
-  <div class="product-list flex-def">
+  <div class="product-list">
     <h2>产品价格列表</h2>
     <!-- Element UI Components -->
     <div>
@@ -9,7 +9,6 @@
         <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
           <option value="">选择商品分类</option>
           <option
-          
             v-for="option in optionsNormal"
             :key="option.value"
             :label="option.label"
@@ -18,16 +17,16 @@
         </select>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true" border style="width: 100%;">
+        <el-table :data="filteredGridData" :stripe="true" style="width: 100%;">
           <el-table-column property="id" label="编号"></el-table-column>
-          <el-table-column property="name" label="商品名称"></el-table-column>
-          <el-table-column property="category" label="商品分类"></el-table-column>
-          <el-table-column property="retailPrice" label="零售价"></el-table-column>
-          <el-table-column property="wholesalePrice" label="批发价"></el-table-column>
+          <el-table-column property="name" label="商品名称" width="130"></el-table-column>
+          <el-table-column property="category" label="商品分类" width="100"></el-table-column>
+          <el-table-column property="retailPrice" label="零售价" width="130"></el-table-column>
+          <el-table-column property="wholesalePrice" label="批发价" width="130"></el-table-column>
           <el-table-column property="inventory" label="库存"></el-table-column>
           <el-table-column property="unit" label="单位"></el-table-column>
-          <el-table-column property="entryDate" label="入库日期"></el-table-column>
-          <el-table-column property="barcode" label="条形码"></el-table-column>
+          <el-table-column property="entryDate" label="入库日期" width="130"></el-table-column>
+          <el-table-column property="barcode" label="条形码" width="190"></el-table-column>
         </el-table>
       </div>
       <div style="margin-bottom: 20px;">
@@ -49,7 +48,6 @@
 </template>
 
 <script>
-import Vue from '../../vue-rc2'
 export default {
   name: 'ProductList',
   data () {
@@ -392,15 +390,6 @@ export default {
       })
     }
   },
-  created () {
-    // 通用的 partial 模板内容
-    var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
-    // 动态注册所有 grid_1_column_* 的 partial 模板
-    // 根据需要调整最大列数
-    for (var i = 1; i <= 10; i++) {
-      Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
-    }
-  },
   methods: {
     changeTextarea: function () {
       console.log('textarea---change event')
@@ -437,5 +426,8 @@ export default {
 <style lang="css" scoped>
 .product-list {
   padding: 20px;
+  flex: 1;
+  -webkit-flex: 1;
+  -webkit-box-flex: 1;
 }
 </style>

@@ -17,5 +17,8 @@ export default {
 <style lang="css" scoped>
 .product-add {
   padding: 20px;
+  flex: 1;
+  -webkit-flex: 1;
+  -webkit-box-flex: 1;
 }
 </style>

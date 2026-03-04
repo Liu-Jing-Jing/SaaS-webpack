@@ -177,6 +177,9 @@ export default {
 <style scoped>
 .list-container {
   margin: 24px;
+  flex: 1;
+  -webkit-flex: 1;
+  -webkit-box-flex: 1;
 }
 .vux-checker-box {
   cursor: pointer;
