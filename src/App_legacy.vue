@@ -1,7 +1,7 @@
 <template>
   <div id="container">
     <!-- Element UI Components -->
-    <div style="padding: 20px;">
+    <div style="padding: 20px;" v-if="isPc">
       <h3>商品管理列表</h3>
       <div class="search_wrapper" style="margin-bottom: 20px;">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-bottom: 10px;"></el-input>
@@ -30,13 +30,25 @@
         </el-table>
       </div>
     </div>
+    <div class="Mobile-low-end" v-else>
+      <group>
+        <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key">
+          <div class="weui_cell_bd weui_cell_primary">
+            <p>{{item.name}}</p>
+          </div>
+          <div class="weui_cell_ft with_arrow">
+            {{item.retailPrice}}
+          </div>
+        </a>
+      </group>
+      请升级设备 {{ userAgentString }}
+    </div>
   </div>
 </template>
 
 <script>
-import Vue from './vue-rc2'
 import Number from './components/Number'
-import Selector from './components/Select'
+import Cell from './components/Cell'
 import Group from './components/Group'
 import Btn from './components/Button'
 import Tip from './components/tip'
@@ -51,7 +63,7 @@ export default {
   components: {
     Radio,
     Number,
-    Selector,
+    Cell,
     Group,
     Btn,
     Tip,
@@ -417,6 +429,9 @@ export default {
     // 非iPhone或者安卓设备
     isPc () {
       return this.getOSTypes().isPc
+    },
+    userAgentString () {
+      return window.navigator.userAgent
     }
   },
   methods: {
