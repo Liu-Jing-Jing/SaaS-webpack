@@ -413,21 +413,33 @@ export default {
         const categoryMatch = !this.searchCategory || item.category === this.searchCategory
         return nameMatch && priceMatch && categoryMatch
       })
+    },
+    // 非iPhone或者安卓设备
+    isPc () {
+      return this.getOSTypes().isPc
     }
-  },
-  beforeCompile () {
-    // 通用的 partial 模板内容
-    var gridCellTemplate = '<div class="el-table-cell">{{ $getPropertyText(row, column.property, column.id) }}</div>'
-    // 动态注册所有 grid_1_column_* 的 partial 模板
-    // 根据需要调整最大列数
-    for (var i = 1; i <= 10; i++) {
-      Vue.partial('template:grid_1_column_' + i, gridCellTemplate)
-    }
-  },
-  mounted () {
-    alert(navigator.userAgent)
   },
   methods: {
+    getOSTypes () {
+      var ua = navigator.userAgent
+      var isWindowsPhone = /(?:Windows Phone)/.test(ua)
+      var isSymbian = /(?:SymbianOS)/.test(ua) || isWindowsPhone
+      var isAndroid = /(?:Android)/.test(ua)
+      var isFireFox = /(?:Firefox)/.test(ua)
+      var isChrome = /(?:Chrome|CriOS)/.test(ua)
+      var isTablet = /(?:iPad|PlayBook)/.test(ua) || (isAndroid && !/(?:Mobile)/.test(ua)) || (isFireFox && /(?:Tablet)/.test(ua))
+      var isPhone = /(?:iPhone)/.test(ua) && !isTablet
+      var isPc = !isPhone && !isAndroid
+      return {
+          isTablet: isTablet,
+          isPhone: isPhone,
+          isSymbian: isSymbian,
+          isAndroid: isAndroid,
+          isPc: isPc,
+          isFireFox: isFireFox,
+          isChrome: isChrome
+      }
+    },
     changeTextarea: function () {
       // console.log('textarea---change event')
     },
