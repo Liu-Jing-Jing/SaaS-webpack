@@ -196,10 +196,6 @@ beforeEachGuards.forEach(function (guard) {
   router.beforeEach(guard)
 })
 
-router.redirect({
-  '*': '/home/1'
-})
-
 if (browserInfo.useLegacy) {
   var app = new Vue({
     el: 'body',

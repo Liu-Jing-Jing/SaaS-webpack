@@ -32,7 +32,7 @@
     </div>
     <div class="Mobile-low-end" v-else>
       <group>
-        <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key">
+        <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key" @click="clickProduct(item)">
           <div class="weui_cell_bd weui_cell_primary">
             <p>{{item.name}}</p>
           </div>
@@ -40,15 +40,19 @@
             {{item.retailPrice}}
           </div>
         </a>
+
+        请升级设备 {{ userAgentString }}
       </group>
-      <qrcode value="https://meng-zi.com"></qrcode>
-      请升级设备 {{ userAgentString }}
+      <alert :show.sync="isShow" :title="selectProduct">
+        <qrcode value="https://meng-zi.com"></qrcode>
+      </alert>
     </div>
   </div>
 </template>
 
 <script>
 import Qrcode from './components/qrcode'
+import Alert from './components/Alert'
 import Number from './components/Number'
 import Cell from './components/Cell'
 import Group from './components/Group'
@@ -64,6 +68,7 @@ import Textarea from './components/Textarea'
 export default {
   components: {
     Qrcode,
+    Alert,
     Radio,
     Number,
     Cell,
@@ -78,6 +83,8 @@ export default {
   },
   data: function () {
     return {
+      isShow: false,
+      selectProduct: '',
       // Element UI 组件数据
       numberValidateForm: {
         age: ''
@@ -438,6 +445,11 @@ export default {
     }
   },
   methods: {
+    clickProduct (product) {
+      this.isShow = true
+      this.selectProduct = product.name + '产品二维码'
+      window.scrollTo(0, 0)
+    },
     getOSTypes () {
       var ua = navigator.userAgent
       var isWindowsPhone = /(?:Windows Phone)/.test(ua)
