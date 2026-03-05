@@ -58,10 +58,6 @@ export default {
     console.log('radio-component')
   },
   props: {
-    title: {
-      type: String,
-      required: true
-    },
     options: {
       type: Array,
       required: true
