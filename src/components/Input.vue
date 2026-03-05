@@ -9,7 +9,7 @@
     </div>
     <div class="weui_cell_ft">
       <icon type="clear" v-show="show_clear && value" @click="value=''"></icon>
-      <icon type="warn" title="{{!valid ? firstError : ''}}" v-show="(touched && !valid && firstError) || (forceShowError && !valid && firstError)"></>
+      <icon type="warn" title="{{!valid ? firstError : ''}}" v-show="(touched && !valid && firstError) || (forceShowError && !valid && firstError)">
     </div>
   </div>
 </template>

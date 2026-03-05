@@ -342,8 +342,8 @@ export default {
 .weui_cell_ft.with_arrow:after {
   content: " ";
   display: inline-block;
-  -webkit-transform: rotate(45deg);
   transform: rotate(45deg);
+  -webkit-transform: rotate(45deg);
   height: 6px;
   width: 6px;
   border-width: 2px 2px 0 0;
