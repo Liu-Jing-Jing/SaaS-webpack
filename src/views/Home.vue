@@ -158,7 +158,8 @@
       <br />
       <br />
       <dev-tip>单选不需要使用 group</dev-tip>
-      <radio title="default" :options="radio001" @change="change"></radio>
+      <!-- radio组件宽度有问题 -->
+      <!-- <radio title="default" :options="radio001" @change="change"></radio>
       <radio title="preselect 'China'" :options="radio001" value="China"></radio>
 
       <radio
@@ -176,7 +177,7 @@
         fill_placeholder="填写其他的哦"
         :options="radio001"
         @change="change"
-      ></radio>
+      ></radio> -->
       <checklist
         title="default checklist"
         :options="commonList"
