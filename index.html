@@ -1575,6 +1575,39 @@
   </head>
   <body>
     <app id="app"></app>
-    <script src="dist/build.js"></script>
+    <!-- Browser detection to load appropriate bundle -->
+    <script>
+      function isLegacyBrowser() {
+        var ua = navigator.userAgent;
+        // Detect Safari (not Chrome)
+        if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
+          var match = ua.match(/Version\/(\d+\.\d+)/);
+          if (match) {
+            var versionParts = match[1].split('.');
+            var majorVersion = parseInt(versionParts[0], 10);
+            var minorVersion = versionParts.length > 1 ? parseInt(versionParts[1], 10) : 0;
+            // Legacy browsers: Safari < 5.1 (including iPhone 3G, iOS 4)
+            return (majorVersion < 5) || (majorVersion === 5 && minorVersion < 1);
+          }
+        }
+        return false;
+      }
+      
+      // Load appropriate bundle based on browser
+      // Load appropriate bundle based on browser
+      if (isLegacyBrowser()) {
+        // Load lightweight bundle for iPhone 3G, Safari 4, iOS 4
+        // Load order: manifest (webpackJsonp) → vendor → main
+        document.write('<script src="dist/manifest.js"><\/script>');
+        document.write('<script src="dist/vendor.js"><\/script>');
+        document.write('<script src="dist/build-legacy.js"><\/script>');
+      } else {
+        // Load full bundle for modern browsers
+        // Load order: manifest (webpackJsonp) → vendor → main
+        document.write('<script src="dist/manifest.js"><\/script>');
+        document.write('<script src="dist/vendor.js"><\/script>');
+        document.write('<script src="dist/build.js"><\/script>');
+      }
+    </script>
   </body>
 </html>

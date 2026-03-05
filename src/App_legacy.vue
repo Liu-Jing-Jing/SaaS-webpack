@@ -448,7 +448,7 @@ export default {
     clickProduct (product) {
       this.isShow = true
       this.selectProduct = product.name + '产品二维码'
-      window.scrollTo(0, 0)
+      // window.scrollTo(0, 0)
     },
     getOSTypes () {
       var ua = navigator.userAgent
