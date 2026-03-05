@@ -41,12 +41,14 @@
           </div>
         </a>
       </group>
+      <qrcode value="https://meng-zi.com"></qrcode>
       请升级设备 {{ userAgentString }}
     </div>
   </div>
 </template>
 
 <script>
+import Qrcode from './components/qrcode'
 import Number from './components/Number'
 import Cell from './components/Cell'
 import Group from './components/Group'
@@ -61,6 +63,7 @@ import Textarea from './components/Textarea'
 
 export default {
   components: {
+    Qrcode,
     Radio,
     Number,
     Cell,

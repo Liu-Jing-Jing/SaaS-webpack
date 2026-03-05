@@ -239,6 +239,8 @@
 </template>
 
 <script>
+
+import Qrcode from '../components/qrcode'
 import DevTip from '../components/Dev-tip'
 import Number from '../components/Number'
 import Selector from '../components/Select'
@@ -260,6 +262,7 @@ export default {
   components: {
     Layout,
     Number,
+    Qrcode,
     Selector,
     Group,
     Btn,
@@ -281,6 +284,7 @@ export default {
         { text: '广东', value: 'gd' },
         { text: '广西', value: 'gx' }
       ],
+      fgColor: '#333333',
       selected1: '广西',
       value1: '',
       submit001: 'click me',

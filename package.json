@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "lodash": "<=4.3.0",
+    "qr.js": "0.0.0",
     "validator": "^3.39.0",
     "vue": "<=1.0.0",
     "vue-i18n": "^2.2.0",
