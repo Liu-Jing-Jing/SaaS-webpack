@@ -1,16 +1,16 @@
 <template>
 	<div class="weui_cell">
-        <div class="weui_cell_hd">
-        	<label class="weui_label" :style="{width: labelWidth + 'em'}">{{title}}</label>
-        	<span class="label_desc" v-if="inline_desc">{{inline_desc}}</span>
-        </div>
-        <div class="weui_cell_bd weui_cell_primary">
-            <input class="weui_input" type="text" :pattern="pattern" placeholder="{{placeholder}}" v-model="value" @blur="setTouched"/>
-        </div>
-        <div class="weui_cell_ft" v-show="touched && !valid">
-            <i class="weui_icon_warn" title="{{!valid ? firstError : ''}}"></i>
-        </div>
+    <div class="weui_cell_hd">
+      <label class="weui_label" :style="{width: labelWidth + 'em'}">{{title}}</label>
+      <span class="label_desc" v-if="inline_desc">{{inline_desc}}</span>
     </div>
+    <div class="weui_cell_bd weui_cell_primary">
+      <input class="weui_input" type="text" :pattern="pattern" placeholder="{{placeholder}}" v-model="value" @blur="setTouched"/>
+    </div>
+    <div class="weui_cell_ft" v-show="touched && !valid">
+      <i class="weui_icon_warn" title="{{!valid ? firstError : ''}}"></i>
+    </div>
+  </div>
 </template>
 
 <script>
