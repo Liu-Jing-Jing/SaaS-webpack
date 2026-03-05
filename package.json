@@ -1,6 +1,7 @@
 {
-  "name": "vue-loader-boilerplate",
+  "name": "0xc_saas",
   "description": "A boilerplate for vue projects",
+  "version": "0.0.3",
   "private": true,
   "scripts": {
     "dev": "webpack-dev-server --inline --hot --config build/webpack.dev.conf.js",
