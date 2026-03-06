@@ -18,7 +18,7 @@
       </div>
       <div class="table_wrapper">
         <el-table :data="filteredGridData" :stripe="true" border>
-          <!-- <el-table-column property="id" label="编号"></el-table-column> -->
+          <el-table-column property="id" label="编号"></el-table-column>
           <el-table-column property="name" label="商品名称"></el-table-column>
           <el-table-column property="category" label="商品分类"></el-table-column>
           <el-table-column property="retailPrice" label="零售价"></el-table-column>
