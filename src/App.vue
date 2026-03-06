@@ -63,12 +63,4 @@ export default {
 </script>
 
 <style>
-
-body {
-  font-family: Helvetica, sans-serif;
-  background-color: #fbf9fe;
-}
-.weui_cell_box.weui_cell {
-  padding: 0;
-}
 </style>

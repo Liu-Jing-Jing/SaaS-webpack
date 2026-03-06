@@ -1572,6 +1572,8 @@
         }
       }
     </style>
+    <!-- Load PC CSS only on non-mobile devices -->
+    <script src="load-pc-css.js"></script>
   </head>
   <body>
     <app id="app"></app>
@@ -1592,11 +1594,12 @@
         }
         return false;
       }
-      
-      // Load appropriate bundle based on browser
-      // Load appropriate bundle based on browser
+      // 当使用CommonsChunkPlugin时，webpack会将代码分割成多个chunks。每个块都要运行时函数 webpackJsonp来加载模块。
+      // manifest.js - 包含 webpack 运行时代码和 webpackJsonp 函数定义
+      // vendor.js - 包含第三方库代码（Vue、Vue Router、Element UI 等）
+      // build.js - 包含你的应用代码
       if (isLegacyBrowser()) {
-        // Load lightweight bundle for iPhone 3G, Safari 4, iOS 4
+        // Load lightweight bundle for iPhone 3G, Safari 4+ for iOS 4.x
         // Load order: manifest (webpackJsonp) → vendor → main
         document.write('<script src="dist/manifest.js"><\/script>');
         document.write('<script src="dist/vendor.js"><\/script>');
