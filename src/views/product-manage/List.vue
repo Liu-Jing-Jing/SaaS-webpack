@@ -17,16 +17,16 @@
         </select>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true" style="width: 100%;">
-          <el-table-column property="id" label="编号"></el-table-column>
-          <el-table-column property="name" label="商品名称" width="130"></el-table-column>
-          <el-table-column property="category" label="商品分类" width="100"></el-table-column>
-          <el-table-column property="retailPrice" label="零售价" width="130"></el-table-column>
-          <el-table-column property="wholesalePrice" label="批发价" width="130"></el-table-column>
-          <el-table-column property="inventory" label="库存"></el-table-column>
-          <el-table-column property="unit" label="单位"></el-table-column>
-          <el-table-column property="entryDate" label="入库日期" width="130"></el-table-column>
-          <el-table-column property="barcode" label="条形码" width="190"></el-table-column>
+        <el-table :data="filteredGridData" :stripe="true">
+          <el-table-column property="id" label="编号" :width="columnWidths.id"></el-table-column>
+          <el-table-column property="name" label="商品名称" :width="columnWidths.name"></el-table-column>
+          <el-table-column property="category" label="商品分类" :width="columnWidths.category"></el-table-column>
+          <el-table-column property="retailPrice" label="零售价" :width="columnWidths.retailPrice"></el-table-column>
+          <el-table-column property="wholesalePrice" label="批发价" :width="columnWidths.wholesalePrice"></el-table-column>
+          <el-table-column property="inventory" label="库存" :width="columnWidths.inventory"></el-table-column>
+          <el-table-column property="unit" label="单位" :width="columnWidths.unit"></el-table-column>
+          <el-table-column property="entryDate" label="入库日期" :width="columnWidths.entryDate"></el-table-column>
+          <el-table-column property="barcode" label="条形码" :width="columnWidths.barcode"></el-table-column>
         </el-table>
       </div>
       <div style="margin-bottom: 20px;">
@@ -52,6 +52,8 @@ export default {
   name: 'ProductList',
   data () {
     return {
+      // 窗口宽度，用于响应式表格列宽
+      windowWidth: window.innerWidth,
       // Element UI 组件数据
       numberValidateForm: {
         age: ''
@@ -381,6 +383,66 @@ export default {
     }
   },
   computed: {
+    // 根据窗口宽度返回不同的列宽配置
+    columnWidths: function () {
+      const w = this.windowWidth
+      // 768px 平板
+      if (w <= 768) {
+        return {
+          id: 60,
+          name: 80,
+          category: 70,
+          retailPrice: 90,
+          wholesalePrice: 90,
+          inventory: 60,
+          unit: 50,
+          entryDate: 90,
+          barcode: 120  // 平板上条形码列变窄
+        }
+      }
+      // 1024px 窄屏笔记本
+      else if (w <= 1024) {
+        return {
+          id: 70,
+          name: 110,
+          category: 80,
+          retailPrice: 110,
+          wholesalePrice: 110,
+          inventory: 70,
+          unit: 60,
+          entryDate: 110,
+          barcode: 180
+        }
+      }
+      // 1440px 中等宽屏笔记本
+      else if (w <= 1440) {
+        return {
+          id: 100,
+          name: 130,
+          category: 90,
+          retailPrice: 150,
+          wholesalePrice: 150,
+          inventory: 120,
+          unit: 119,
+          entryDate: 119,
+          barcode: 220
+        }
+      }
+      // 1920px 宽屏笔记本及以上
+      else {
+        return {
+          id: undefined,  // undefined 表示使用自动宽度
+          name: 130,
+          category: 100,
+          retailPrice: 130,
+          wholesalePrice: 130,
+          inventory: undefined,
+          unit: undefined,
+          entryDate: 130,
+          barcode: 290
+        }
+      }
+    },
     filteredGridData: function () {
       return this.gridData.filter(item => {
         const nameMatch = !this.searchName || item.name.includes(this.searchName)
@@ -390,7 +452,21 @@ export default {
       })
     }
   },
+  mounted () {
+    // 设置初始窗口宽度
+    this.windowWidth = window.innerWidth
+    // 监听窗口大小变化
+    window.addEventListener('resize', this.handleResize)
+  },
+  beforeDestroy () {
+    // 组件销毁前移除事件监听
+    window.removeEventListener('resize', this.handleResize)
+  },
   methods: {
+    // 处理窗口大小变化
+    handleResize: function () {
+      this.windowWidth = window.innerWidth
+    },
     changeTextarea: function () {
       console.log('textarea---change event')
     },
@@ -429,5 +505,6 @@ export default {
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
+  overflow-y: scroll;
 }
 </style>
