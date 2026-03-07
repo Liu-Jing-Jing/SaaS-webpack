@@ -14,6 +14,12 @@ import ProductAdd from './views/product-manage/Add'
 import ProductSettings from './views/product-manage/Settings'
 import ProductSafari from './views/product-manage/MainList'
 import ProductTodo from './views/product-manage/Todo'
+import Number from './views/Number'
+import Checklist from './views/Checklist'
+import Selector from './views/Selector'
+import Tip from './views/Tip'
+import XButton from './views/Button'
+import Textarea from './views/Textarea'
 import './locals'  // Import to install vue-i18n plugin
 import Router from 'vue-router'
 
@@ -118,6 +124,24 @@ router.map({
   },
   '/component/input': {
     component: InputCell
+  },
+  '/component/number': {
+    component: Number
+  },
+  '/component/checklist': {
+    component: Checklist
+  },
+  '/component/selector': {
+    component: Selector
+  },
+  '/component/tip': {
+    component: Tip
+  },
+  '/component/button': {
+    component: XButton
+  },
+  '/component/textarea': {
+    component: Textarea
   }
 })
 
