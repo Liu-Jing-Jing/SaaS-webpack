@@ -199,8 +199,8 @@ export default {
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
+  overflow-y: scroll;
   background-color: #fff;
-  min-height: 100%;
 }
 
 .todo-header {

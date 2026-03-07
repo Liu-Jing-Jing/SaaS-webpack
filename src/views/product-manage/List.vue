@@ -6,7 +6,7 @@
       <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
         <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px; margin-right: 10px;"></el-input>
-        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
+        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;margin-right: 10px;">
           <option value="">选择商品分类</option>
           <option
             v-for="option in optionsNormal"
@@ -15,9 +15,16 @@
             :value="option.value">
           ></option>
         </select>
+        <el-date-editor
+          class="el-input date-picker"
+          v-model="expectedTime"
+          type="date"
+          placeholder="选择日期范围"
+          format="YYYY-MM-dd HH:mm:ss">
+        </el-date-editor>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true" style="width: 100%;">
+        <el-table :data="filteredGridData" :stripe="true">
           <el-table-column property="id" label="编号" :width="columnWidths.id"></el-table-column>
           <el-table-column property="name" label="商品名称" :width="columnWidths.name"></el-table-column>
           <el-table-column property="category" label="商品分类" :width="columnWidths.category"></el-table-column>
@@ -58,6 +65,7 @@ export default {
       numberValidateForm: {
         age: ''
       },
+      expectedTime: '',
       pickerOptions1: {
         shortcuts: [
           {
@@ -404,11 +412,24 @@ export default {
         return {
           id: 70,
           name: 110,
-          category: 80,
+          category: 110,
           retailPrice: 110,
           wholesalePrice: 110,
           inventory: 70,
-          unit: 60,
+          unit: 0,
+          entryDate: 110,
+          barcode: 180
+        }
+      } else if (w <= 1440) {
+        // 1024px 窄屏笔记本
+        return {
+          id: 88,
+          name: 150,
+          category: 150,
+          retailPrice: 150,
+          wholesalePrice: 150,
+          inventory: 140,
+          unit: 0,
           entryDate: 110,
           barcode: 180
         }
@@ -486,9 +507,13 @@ export default {
 <style lang="css" scoped>
 .product-list {
   padding: 20px;
-  /* overflow-y: scroll; */
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
+  overflow-y: scroll;
+}
+
+.date-picker {
+  width: 200px;
 }
 </style>

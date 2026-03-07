@@ -31,6 +31,13 @@
       </div>
     </div>
     <div class="Mobile-low-end" v-else>
+        <label class="form-label">预期完成时间</label>
+        <el-date-editor
+          v-model="expectedTime"
+          type="datetime"
+          placeholder="选择日期范围"
+          format="YYYY-MM-dd HH:mm:ss">
+        </el-date-editor>
       <group>
         <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key" @click="clickProduct(item)">
           <div class="weui_cell_bd weui_cell_primary">
@@ -40,7 +47,6 @@
             {{item.retailPrice}}
           </div>
         </a>
-
         请升级设备 {{ userAgentString }}
       </group>
       <alert :show.sync="isShow" :title="selectProduct">
@@ -84,6 +90,7 @@ export default {
   data: function () {
     return {
       isShow: false,
+      expectedTime: '',
       selectProduct: '',
       // Element UI 组件数据
       numberValidateForm: {
