@@ -246,7 +246,6 @@ import Number from '../components/Number'
 import Selector from '../components/Select'
 import Group from '../components/Group'
 import Btn from '../components/Button'
-import Tip from '../components/tip'
 import Boolean from '../components/Boolean'
 import GroupTitle from '../components/Group-title'
 import Radio from '../components/Radio'
@@ -254,7 +253,6 @@ import Checklist from '../components/Checklist'
 import Textarea from '../components/Textarea'
 import Cell from '../components/Cell'
 import Xinput from '../components/Input'
-import Box from '../components/box'
 import Icon from '../components/Icon'
 import Layout from '../views/product-manage/index'
 
@@ -266,7 +264,6 @@ export default {
     Selector,
     Group,
     Btn,
-    Tip,
     Boolean,
     GroupTitle,
     Radio,
@@ -275,7 +272,6 @@ export default {
     Textarea,
     Cell,
     Xinput,
-    Box,
     Icon
   },
   data: function () {

@@ -8,7 +8,6 @@ import Number from './components/Number'
 import Selector from './components/Select'
 import Group from './components/Group'
 import Btn from './components/Button'
-import Tip from './components/tip/'
 import Boolean from './components/Boolean'
 import GroupTitle from './components/Group-title'
 import DevTip from './components/Dev-tip'
@@ -24,7 +23,6 @@ export default {
     Selector,
     Group,
     Btn,
-    Tip,
     Boolean,
     DevTip,
     GroupTitle,
