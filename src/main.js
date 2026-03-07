@@ -79,8 +79,8 @@ Object.defineProperty(Vue.prototype, '$i18n', {
 // 开启 Vue debug 模式
 Vue.config.debug = true
 
-import ElementUI from 'element-ui' // 全局引入
-Vue.use(ElementUI)
+// import ElementUI from 'element-ui' // 全局引入
+// Vue.use(ElementUI)
 // Element UI 按需导入
 import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker, Dialog } from 'element-ui'
 
@@ -94,7 +94,7 @@ Vue.component('el-select', Select)
 Vue.component('el-option', Option)
 Vue.component('el-table', Table)
 Vue.component('el-table-column', TableColumn)
-Vue.component('el-date-picker', DatePicker)
+Vue.component('el-date-editor', DatePicker)
 Vue.component('el-dialog', Dialog)
 
 // 注册 Element UI table 组件需要的 partial 模板
