@@ -57,7 +57,7 @@ Vue.component('el-form-item', FormItem)
 Vue.component('el-switch', Switch)
 Vue.component('el-table', Table)
 Vue.component('el-table-column', TableColumn)
-// DatePicker 组件在 Element UI 0.1.4 中的名称可能是 el-date-editor
+// DatePicker 组件在 Element UI 0.1.4 中的名称可能是eldateeditor
 Vue.component('el-date-editor', DatePicker)
 Vue.component('el-select', Select)
 Vue.component('el-option', Option)
