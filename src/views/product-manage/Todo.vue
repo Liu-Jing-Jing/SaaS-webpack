@@ -40,11 +40,11 @@
 
     <!-- Todo List Table -->
     <div class="todo-list">
-      <el-table :data="todoList" border>
-        <el-table-column property="createTime" label="创建时间"></el-table-column>
-        <el-table-column property="title" label="标题"></el-table-column>
-        <el-table-column property="detail" label="详情"></el-table-column>
-        <el-table-column property="expectedTime" label="预期完成时间">
+      <el-table :data="todoList"  selection-mode="single"  :stripe="true" style="width: 100%;">
+        <el-table-column property="createTime" label="创建时间" width="200"></el-table-column>
+        <el-table-column property="title" label="标题" width="200"></el-table-column>
+        <el-table-column property="detail" label="详情" width="500"></el-table-column>
+        <el-table-column property="expectedTime" label="预期完成时间" width="200">
           <template scope="scope">
             {{ scope.row.expectedTime }}
           </template>

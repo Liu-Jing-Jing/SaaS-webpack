@@ -16,15 +16,16 @@
           ></option>
         </select>
         <el-date-editor
-          class="el-input date-picker"
+          class="date-picker"
           v-model="expectedTime"
           type="date"
           placeholder="选择日期范围"
-          format="YYYY-MM-dd HH:mm:ss">
+          format="YYYY-MM-dd HH:mm:ss"
+          :picker-options="pickerOptions1">
         </el-date-editor>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true">
+        <el-table :data="filteredGridData" :stripe="true" selection-mode="single" :selection.sync="singleSelection">
           <el-table-column property="id" label="编号" :width="columnWidths.id"></el-table-column>
           <el-table-column property="name" label="商品名称" :width="columnWidths.name"></el-table-column>
           <el-table-column property="category" label="商品分类" :width="columnWidths.category"></el-table-column>
@@ -51,12 +52,18 @@
         <p>输入内容: {{ inputValue }}</p>
       </div>
       <el-switch></el-switch>
+      <alert :show.sync="isShow" :title="selectProduct">
+        <qrcode value="https://meng-zi.com"></qrcode>
+      </alert>
   </div>
 </template>
 
 <script>
+import Alert from '../../components/Alert'
+import Qrcode from '../../components/qrcode'
 export default {
   name: 'ProductList',
+  components: { Alert, Qrcode },
   data () {
     return {
       // 窗口宽度，用于响应式表格列宽
@@ -65,6 +72,9 @@ export default {
       numberValidateForm: {
         age: ''
       },
+      isShow: false,
+      selectProduct: '',
+      singleSelection: '',
       expectedTime: '',
       pickerOptions1: {
         shortcuts: [
@@ -455,6 +465,13 @@ export default {
         const categoryMatch = !this.searchCategory || item.category === this.searchCategory
         return nameMatch && priceMatch && categoryMatch
       })
+    }
+  },
+  watch: {
+    singleSelection (value) {
+      console.log(value)
+      this.isShow = true
+      this.selectProduct = value.name + '产品二维码'
     }
   },
   mounted () {
