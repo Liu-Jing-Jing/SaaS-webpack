@@ -3,16 +3,9 @@ import Group from './Group'
 import DevTip from './Dev-tip'
 import Address from './Address'
 import Input from './Input'
-import Number from './Number'
-import Cell from './Cell'
-import Checklist from './Checklist'
-import Switch from './Boolean'
-import Textarea from './Textarea'
 import GroupTitle from './Group-title'
-import Box from './Box'
-import Tip from './Tip'
-import Selector from './Select'
-import XButton from './Button'
+import Number from './Number'
+import Checklist from './Checklist'
 
 const Vuee = {
   Radio,
@@ -22,14 +15,7 @@ const Vuee = {
   Input,
   GroupTitle,
   Number,
-  Checklist,
-  Switch,
-  Box,
-  Tip,
-  Selector,
-  Cell,
-  XButton,
-  Textarea
+  Checklist
 }
 
 module.exports = Vuee
