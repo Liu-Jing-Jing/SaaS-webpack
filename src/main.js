@@ -82,7 +82,7 @@ Vue.config.debug = true
 // import ElementUI from 'element-ui' // 全局引入
 // Vue.use(ElementUI)
 // Element UI 按需导入
-import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker, Dialog } from 'element-ui'
+import { Button, Input, Form, FormItem, Switch, Table, TableColumn, Select, Option, DatePicker } from 'element-ui'
 
 // 使用 Element UI
 Vue.component('el-button', Button)
@@ -95,7 +95,6 @@ Vue.component('el-option', Option)
 Vue.component('el-table', Table)
 Vue.component('el-table-column', TableColumn)
 Vue.component('el-date-editor', DatePicker)
-Vue.component('el-dialog', Dialog)
 
 // 注册 Element UI table 组件需要的 partial 模板
 // 注意：Element UI 的 TableColumn 使用 template 属性，partial 名称格式为 "template:{columnId}"
