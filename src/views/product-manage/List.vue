@@ -6,7 +6,7 @@
       <div style="margin-bottom: 20px;" class="flex-def">
         <el-input v-model="searchName" placeholder="搜索商品名称" style="width: 200px; margin-right: 10px;"></el-input>
         <el-input v-model="searchPrice" placeholder="搜索价格" style="width: 200px; margin-right: 10px;"></el-input>
-        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;">
+        <select class="el-input__inner" v-model="searchCategory" style="width: 200px; height: 36px; padding: 5px;margin-right: 10px;">
           <option value="">选择商品分类</option>
           <option
             v-for="option in optionsNormal"
@@ -15,18 +15,26 @@
             :value="option.value">
           ></option>
         </select>
+        <el-date-editor
+          class="date-picker"
+          v-model="expectedTime"
+          type="date"
+          placeholder="选择日期范围"
+          format="YYYY-MM-dd HH:mm:ss"
+          :picker-options="pickerOptions1">
+        </el-date-editor>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true" style="width: 100%;">
-          <el-table-column property="id" label="编号"></el-table-column>
-          <el-table-column property="name" label="商品名称" width="130"></el-table-column>
-          <el-table-column property="category" label="商品分类" width="100"></el-table-column>
-          <el-table-column property="retailPrice" label="零售价" width="130"></el-table-column>
-          <el-table-column property="wholesalePrice" label="批发价" width="130"></el-table-column>
-          <el-table-column property="inventory" label="库存"></el-table-column>
-          <el-table-column property="unit" label="单位"></el-table-column>
-          <el-table-column property="entryDate" label="入库日期" width="130"></el-table-column>
-          <el-table-column property="barcode" label="条形码" width="190"></el-table-column>
+        <el-table :data="filteredGridData" :stripe="true" selection-mode="single" :selection.sync="singleSelection">
+          <el-table-column property="id" label="编号" :width="columnWidths.id"></el-table-column>
+          <el-table-column property="name" label="商品名称" :width="columnWidths.name"></el-table-column>
+          <el-table-column property="category" label="商品分类" :width="columnWidths.category"></el-table-column>
+          <el-table-column property="retailPrice" label="零售价" :width="columnWidths.retailPrice"></el-table-column>
+          <el-table-column property="wholesalePrice" label="批发价" :width="columnWidths.wholesalePrice"></el-table-column>
+          <el-table-column property="inventory" label="库存" :width="columnWidths.inventory"></el-table-column>
+          <el-table-column property="unit" label="单位" :width="columnWidths.unit"></el-table-column>
+          <el-table-column property="entryDate" label="入库日期" :width="columnWidths.entryDate"></el-table-column>
+          <el-table-column property="barcode" label="条形码" :width="columnWidths.barcode"></el-table-column>
         </el-table>
       </div>
       <div style="margin-bottom: 20px;">
@@ -44,18 +52,30 @@
         <p>输入内容: {{ inputValue }}</p>
       </div>
       <el-switch></el-switch>
+      <alert :show.sync="isShow" :title="selectProduct">
+        <qrcode value="https://meng-zi.com"></qrcode>
+      </alert>
   </div>
 </template>
 
 <script>
+import Alert from '../../components/Alert'
+import Qrcode from '../../components/qrcode'
 export default {
   name: 'ProductList',
+  components: { Alert, Qrcode },
   data () {
     return {
+      // 窗口宽度，用于响应式表格列宽
+      windowWidth: window.innerWidth,
       // Element UI 组件数据
       numberValidateForm: {
         age: ''
       },
+      isShow: false,
+      selectProduct: '',
+      singleSelection: '',
+      expectedTime: '',
       pickerOptions1: {
         shortcuts: [
           {
@@ -381,6 +401,63 @@ export default {
     }
   },
   computed: {
+    // 根据窗口宽度返回不同的列宽配置
+    columnWidths: function () {
+      const w = this.windowWidth
+      // 768px 平板
+      if (w <= 768) {
+        return {
+          id: 60,
+          name: 80,
+          category: 70,
+          retailPrice: 90,
+          wholesalePrice: 90,
+          inventory: 60,
+          unit: 50,
+          entryDate: 90,
+          barcode: 120  // 平板上条形码列变窄
+        }
+      } else if (w <= 1024) {
+        // 1024px 窄屏笔记本
+        return {
+          id: 70,
+          name: 110,
+          category: 110,
+          retailPrice: 110,
+          wholesalePrice: 110,
+          inventory: 70,
+          unit: 0,
+          entryDate: 110,
+          barcode: 180
+        }
+      } else if (w <= 1440) {
+        // 1024px 窄屏笔记本
+        return {
+          id: 88,
+          name: 150,
+          category: 150,
+          retailPrice: 150,
+          wholesalePrice: 150,
+          inventory: 140,
+          unit: 0,
+          entryDate: 110,
+          barcode: 180
+        }
+      } else {
+        // 1920px 宽屏笔记本及以上
+        return {
+          id: undefined,  // undefined 表示使用自动宽度
+          name: 130,
+          category: 100,
+          retailPrice: 130,
+          wholesalePrice: 130,
+          inventory: undefined,
+          unit: undefined,
+          entryDate: 130,
+          barcode: 290
+        }
+      }
+    },
     filteredGridData: function () {
       return this.gridData.filter(item => {
         const nameMatch = !this.searchName || item.name.includes(this.searchName)
@@ -390,7 +467,28 @@ export default {
       })
     }
   },
+  watch: {
+    singleSelection (value) {
+      console.log(value)
+      this.isShow = true
+      this.selectProduct = value.name + '产品二维码'
+    }
+  },
+  mounted () {
+    // 设置初始窗口宽度
+    this.windowWidth = window.innerWidth
+    // 监听窗口大小变化
+    window.addEventListener('resize', this.handleResize)
+  },
+  beforeDestroy () {
+    // 组件销毁前移除事件监听
+    window.removeEventListener('resize', this.handleResize)
+  },
   methods: {
+    // 处理窗口大小变化
+    handleResize: function () {
+      this.windowWidth = window.innerWidth
+    },
     changeTextarea: function () {
       console.log('textarea---change event')
     },
@@ -429,5 +527,10 @@ export default {
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
+  overflow-y: scroll;
+}
+
+.date-picker {
+  width: 200px;
 }
 </style>

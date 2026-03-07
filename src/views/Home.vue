@@ -158,7 +158,8 @@
       <br />
       <br />
       <dev-tip>单选不需要使用 group</dev-tip>
-      <radio title="default" :options="radio001" @change="change"></radio>
+      <!-- radio组件宽度有问题 -->
+      <!-- <radio title="default" :options="radio001" @change="change"></radio>
       <radio title="preselect 'China'" :options="radio001" value="China"></radio>
 
       <radio
@@ -176,7 +177,7 @@
         fill_placeholder="填写其他的哦"
         :options="radio001"
         @change="change"
-      ></radio>
+      ></radio> -->
       <checklist
         title="default checklist"
         :options="commonList"
@@ -238,6 +239,8 @@
 </template>
 
 <script>
+
+import Qrcode from '../components/qrcode'
 import DevTip from '../components/Dev-tip'
 import Number from '../components/Number'
 import Selector from '../components/Select'
@@ -259,6 +262,7 @@ export default {
   components: {
     Layout,
     Number,
+    Qrcode,
     Selector,
     Group,
     Btn,
@@ -280,6 +284,7 @@ export default {
         { text: '广东', value: 'gd' },
         { text: '广西', value: 'gx' }
       ],
+      fgColor: '#333333',
       selected1: '广西',
       value1: '',
       submit001: 'click me',
@@ -334,27 +339,4 @@ export default {
 </script>
 
 <style>
-.weui_cell_box.weui_cell {
-  padding: 0;
-}
-
-.weui_cell_ft.with_arrow:after {
-  content: " ";
-  display: inline-block;
-  -webkit-transform: rotate(45deg);
-  transform: rotate(45deg);
-  height: 6px;
-  width: 6px;
-  border-width: 2px 2px 0 0;
-  border-color: #c8c8cd;
-  border-style: solid;
-  position: relative;
-  top: -2px;
-  top: -1px;
-  margin-left: 0.3em;
-}
-
-.weui_cells > a {
-  color: #000;
-}
 </style>

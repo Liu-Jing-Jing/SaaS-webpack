@@ -18,7 +18,7 @@
       </div>
       <div class="table_wrapper">
         <el-table :data="filteredGridData" :stripe="true" border>
-          <!-- <el-table-column property="id" label="编号"></el-table-column> -->
+          <el-table-column property="id" label="编号"></el-table-column>
           <el-table-column property="name" label="商品名称"></el-table-column>
           <el-table-column property="category" label="商品分类"></el-table-column>
           <el-table-column property="retailPrice" label="零售价"></el-table-column>
@@ -31,8 +31,15 @@
       </div>
     </div>
     <div class="Mobile-low-end" v-else>
+        <label class="form-label">预期完成时间</label>
+        <el-date-editor
+          v-model="expectedTime"
+          type="datetime"
+          placeholder="选择日期范围"
+          format="YYYY-MM-dd HH:mm:ss">
+        </el-date-editor>
       <group>
-        <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key">
+        <a class="weui_cell" href="javascript:;" v-for="item in gridData" :key="item.key" @click="clickProduct(item)">
           <div class="weui_cell_bd weui_cell_primary">
             <p>{{item.name}}</p>
           </div>
@@ -40,13 +47,18 @@
             {{item.retailPrice}}
           </div>
         </a>
+        请升级设备 {{ userAgentString }}
       </group>
-      请升级设备 {{ userAgentString }}
+      <alert :show.sync="isShow" :title="selectProduct">
+        <qrcode value="https://meng-zi.com"></qrcode>
+      </alert>
     </div>
   </div>
 </template>
 
 <script>
+import Qrcode from './components/qrcode'
+import Alert from './components/Alert'
 import Number from './components/Number'
 import Cell from './components/Cell'
 import Group from './components/Group'
@@ -61,6 +73,8 @@ import Textarea from './components/Textarea'
 
 export default {
   components: {
+    Qrcode,
+    Alert,
     Radio,
     Number,
     Cell,
@@ -75,6 +89,9 @@ export default {
   },
   data: function () {
     return {
+      isShow: false,
+      expectedTime: '',
+      selectProduct: '',
       // Element UI 组件数据
       numberValidateForm: {
         age: ''
@@ -435,6 +452,11 @@ export default {
     }
   },
   methods: {
+    clickProduct (product) {
+      this.isShow = true
+      this.selectProduct = product.name + '产品二维码'
+      // window.scrollTo(0, 0)
+    },
     getOSTypes () {
       var ua = navigator.userAgent
       var isWindowsPhone = /(?:Windows Phone)/.test(ua)
@@ -487,13 +509,5 @@ export default {
 }
 </script>
 
-<style>
-
-body {
-  font-family: Helvetica, sans-serif;
-  background-color: #fbf9fe;
-}
-.weui_cell_box.weui_cell {
-  padding: 0;
-}
+<style lang="css">
 </style>

@@ -1,29 +1,27 @@
 <template>
 	<div class="cell_wrapper">
-    <div class="weui_cell" v-if="!is_link">
-      <div class="weui_cell_bd weui_cell_primary">
-          <p>{{title}}</p>
-          <inline-desc>{{inline_desc}}</inline-desc>
-      </div>
-      <div class="weui_cell_ft">{{value}}</div>
-    </div>
-    <a class="weui_cell" href="javascript:;" v-if="is_link" v-link="link">
-      <div class="weui_cell_bd weui_cell_primary">
-        <p>{{title}}</p>
-        <inline-desc v-if="inline_desc">{{inline_desc}}</inline-desc>
-      </div>
-      <div class="weui_cell_ft with_arrow">
-        {{value}}
-      </div>
-    </a>
+		<div class="weui_cell" v-if="!is_link">
+			<div class="weui_cell_bd weui_cell_primary">
+				<p>{{title}}</p>
+				<inline-desc>{{inline_desc}}</inline-desc>
+			</div>
+			<div class="weui_cell_ft">{{value}}</div>
+		</div>
+		<a class="weui_cell" href="javascript:;" v-if="is_link" v-link="link">
+			<div class="weui_cell_bd weui_cell_primary">
+				<p>{{title}}</p>
+				<inline-desc v-if="inline_desc">{{inline_desc}}</inline-desc>
+			</div>
+			<div class="weui_cell_ft with_arrow">{{value}}</div>
+		</a>
   </div>
 </template>
 
 <script>
-	// import InlineDesc from './Inline-desc'
+	import InlineDesc from './Inline-desc'
 	export default {
 		components: {
-			// InlineDesc
+			InlineDesc
 		},
 		props: {
 			title: {

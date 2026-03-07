@@ -1,11 +1,19 @@
 var path = require('path')
+var webpack = require('webpack')
 
 module.exports = {
-  entry: './src/main.js',
+  // Multiple entry points for different browser targets
+  entry: {
+    // Main bundle for modern browsers
+    'build': './src/main.js',
+    // Lightweight bundle for legacy browsers (iPhone 3G, Safari 4)
+    'build-legacy': './src/main-legacy.js'
+  },
   output: {
     path: path.resolve(__dirname, '../dist'),
     publicPath: '/dist/',
-    filename: 'build.js'
+    // Use [name] placeholder to generate different filenames
+    filename: '[name].js'
   },
   resolve: {
     extensions: ['', '.js', '.vue'],
@@ -43,5 +51,20 @@ module.exports = {
     loaders: {
       js: 'babel!eslint'
     }
-  }
+  },
+  // Extract common vendor code for better caching and performance
+  plugins: [
+    new webpack.optimize.CommonsChunkPlugin({
+      name: 'vendor',
+      minChunks: function (module, count) {
+        // Extract modules from node_modules into vendor bundle
+        return module.resource && module.resource.indexOf('node_modules') !== -1
+      }
+    }),
+    // Create a manifest chunk to ensure webpackJsonp is defined
+    new webpack.optimize.CommonsChunkPlugin({
+      name: 'manifest',
+      chunks: ['vendor']
+    })
+  ]
 }

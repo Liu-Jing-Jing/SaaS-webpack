@@ -21,7 +21,7 @@
         <label class="form-label">预期完成时间</label>
         <el-input
           :model.sync="todoForm.expectedTime"
-          placeholder="请输入待办事项详情">
+          placeholder="预期时间">
         </el-input>
       </div>
       <div class="form-item">
@@ -29,7 +29,7 @@
         <el-date-editor
           v-model="todoForm.expectedTime"
           type="datetime"
-          placeholder="选择日期时间"
+          placeholder="选择日期范围"
           format="YYYY-MM-dd HH:mm:ss">
         </el-date-editor>
       </div>
@@ -40,11 +40,11 @@
 
     <!-- Todo List Table -->
     <div class="todo-list">
-      <el-table :data="todoList" style="width: 100%" border>
-        <el-table-column property="createTime" label="创建时间"></el-table-column>
-        <el-table-column property="title" label="标题"></el-table-column>
-        <el-table-column property="detail" label="详情"></el-table-column>
-        <el-table-column property="expectedTime" label="预期完成时间">
+      <el-table :data="todoList"  selection-mode="single"  :stripe="true" style="width: 100%;">
+        <el-table-column property="createTime" label="创建时间" width="200"></el-table-column>
+        <el-table-column property="title" label="标题" width="200"></el-table-column>
+        <el-table-column property="detail" label="详情" width="500"></el-table-column>
+        <el-table-column property="expectedTime" label="预期完成时间" width="200">
           <template scope="scope">
             {{ scope.row.expectedTime }}
           </template>
@@ -82,6 +82,18 @@ export default {
     // 格式化日期时间
     formatDateTime: function (date) {
       if (!date) return ''
+      // 如果是日期范围数组，格式化为 "开始时间 ~ 结束时间"
+      if (Array.isArray(date) && date.length === 2) {
+        var startDate = this.formatSingleDate(date[0])
+        var endDate = this.formatSingleDate(date[1])
+        return startDate + ' ~ ' + endDate
+      }
+      // 单个日期
+      return this.formatSingleDate(date)
+    },
+    // 格式化单个日期
+    formatSingleDate: function (date) {
+      if (!date) return ''
       var d = new Date(date)
       var year = d.getFullYear()
       var month = String(d.getMonth() + 1).padStart(2, '0')
@@ -101,7 +113,7 @@ export default {
         })
         return
       }
-      if (!this.todoForm.expectedTime) {
+      if (!this.todoForm.expectedTime || this.todoForm.expectedTime.length === 0) {
         this.$message({
           type: 'warning',
           message: '请选择预期完成时间'
@@ -187,8 +199,8 @@ export default {
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
+  overflow-y: scroll;
   background-color: #fff;
-  min-height: 100%;
 }
 
 .todo-header {
