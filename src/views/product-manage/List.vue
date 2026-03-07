@@ -17,7 +17,7 @@
         </select>
       </div>
       <div style="margin-bottom: 20px;">
-        <el-table :data="filteredGridData" :stripe="true">
+        <el-table :data="filteredGridData" :stripe="true" style="width: 100%;">
           <el-table-column property="id" label="编号" :width="columnWidths.id"></el-table-column>
           <el-table-column property="name" label="商品名称" :width="columnWidths.name"></el-table-column>
           <el-table-column property="category" label="商品分类" :width="columnWidths.category"></el-table-column>
@@ -399,9 +399,8 @@ export default {
           entryDate: 90,
           barcode: 120  // 平板上条形码列变窄
         }
-      }
-      // 1024px 窄屏笔记本
-      else if (w <= 1024) {
+      } else if (w <= 1024) {
+        // 1024px 窄屏笔记本
         return {
           id: 70,
           name: 110,
@@ -413,23 +412,8 @@ export default {
           entryDate: 110,
           barcode: 180
         }
-      }
-      // 1440px 中等宽屏笔记本
-      else if (w <= 1440) {
-        return {
-          id: 100,
-          name: 130,
-          category: 90,
-          retailPrice: 150,
-          wholesalePrice: 150,
-          inventory: 120,
-          unit: 119,
-          entryDate: 119,
-          barcode: 220
-        }
-      }
-      // 1920px 宽屏笔记本及以上
-      else {
+      } else {
+        // 1920px 宽屏笔记本及以上
         return {
           id: undefined,  // undefined 表示使用自动宽度
           name: 130,
@@ -502,9 +486,9 @@ export default {
 <style lang="css" scoped>
 .product-list {
   padding: 20px;
+  /* overflow-y: scroll; */
   flex: 1;
   -webkit-flex: 1;
   -webkit-box-flex: 1;
-  overflow-y: scroll;
 }
 </style>
