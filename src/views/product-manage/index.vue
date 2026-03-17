@@ -61,7 +61,8 @@ export default {
   methods: {
     getMenuFromRoute: function () {
       // Map current route to activeMenu, default to 'safari' if no secondary route
-      var path = this.$route.path
+      // Add null check for iOS 4.3 compatibility - $route might not be available immediately
+      var path = (this.$route && this.$route.path) ? this.$route.path : ''
       var menuMap = {
         '/product/list': 'list',
         '/product/category': 'category',
@@ -73,6 +74,10 @@ export default {
       return menuMap[path] || 'safari'
     },
     updateRoute: function () {
+      // Add null check for iOS 4.3 compatibility - $route might not be available immediately
+      if (!this.$route || !this.$route.router) {
+        return
+      }
       var routeMap = {
         'list': '/product/list',
         'category': '/product/category',
