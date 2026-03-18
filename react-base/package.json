@@ -4,10 +4,11 @@
   "description": "Example using Webpack with vue-loader",
   "main": "index.js",
   "dependencies": {
-    "vue": "git://github.com/yyx990803/vue#next"
+    "vux": "0.0.1"
   },
   "devDependencies": {
     "insert-css": "^0.2.0",
+    "jsx-loader": "^0.0.0",
     "vue-loader": "^0.1.0",
     "webpack": "^1.4.4"
   },
