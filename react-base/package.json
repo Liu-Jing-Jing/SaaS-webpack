@@ -12,7 +12,7 @@
     "webpack": "^1.4.4"
   },
   "scripts": {
-    "dev": "webpack --watch"
+    "dev": "webpack --watch --colors --progress"
   },
   "author": "Evan You",
   "license": "MIT"
