@@ -20,7 +20,7 @@
       document.write('<script src="./atom/JSON/underscore.js" type="text/javascript" charset="utf-8"><\/script>');
     }
   </script>
-  <script src="./src/React/libs/polyfills.js"></script>
+  <script src="./src/libs/polyfills.js"></script>
   <script>
     /**
      * React v0.4.0
@@ -1606,7 +1606,7 @@
       }
       return false;
     }
-    if (typeof Object.defineProperty !== 'function' || isLegacyBrowser()) {
+    if (!isLegacyBrowser() || typeof Object.defineProperty !== 'function') {
       document.write('<script src="build/index.js"><\/script>');
     } else {      
       var modesList = {
