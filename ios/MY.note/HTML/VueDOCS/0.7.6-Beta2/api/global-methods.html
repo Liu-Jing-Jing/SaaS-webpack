@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Global Methods - vue.js</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <link href='http://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600,400italic|Source+Code+Pro' rel='stylesheet' type='text/css'>
+        <link rel="icon" href="/images/logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="/css/page.css" type="text/css">
+        <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-46852172-1', 'vuejs.org');
+  ga('send', 'pageview');
+</script>
+    </head>
+    <body>
+        <div id="header">
+    <a id="logo" href="/">
+        <img src="/images/logo.png">
+        <span>vue.js</span>
+    </a>
+    <ul id="nav">
+        <li><a href="/guide/" class="nav-link">Guide</a></li>
+        <li><a href="/api/" class="nav-link current">API Reference</a></li>
+        <li><a href="/examples/" class="nav-link">Examples</a></li>
+        <li><a href="https://github.com/vuejs/vue" target="_blank" class="nav-link">GitHub</a></li>
+    </ul>
+</div>
+        
+        <!-- Safari 5不支持的 -->
+        <div id="main">
+            
+    <div class="sidebar">
+    <h2>Api</h2>
+    <ul>
+    
+        <li><a href="/api/index.html" class="sidebar-link">Class: Vue</a></li>
+    
+        <li><a href="/api/instantiation-options.html" class="sidebar-link">Instantiation Options</a></li>
+    
+        <li><a href="/api/instance-properties.html" class="sidebar-link">Instance Properties</a></li>
+    
+        <li><a href="/api/instance-methods.html" class="sidebar-link">Instance Methods</a></li>
+    
+        <li><a href="/api/global-methods.html" class="sidebar-link current">Global Methods</a></li>
+    
+        <li><a href="/api/directives.html" class="sidebar-link">Directives</a></li>
+    
+        <li><a href="/api/filters.html" class="sidebar-link">Filters</a></li>
+    
+    </ul>
+</div>
+
+<div class="content with-sidebar">
+    <h1 id="Global_Methods">Global Methods</h1>
+<h3 id="Vue-extend-28-_options_-29-">Vue.extend( options )</h3>
+<ul>
+<li><strong>options</strong> <code>Object</code></li>
+</ul>
+<p>Create a subclass of the Vue class. Most <a href="/api/instantiation-options.html">instantiation options</a> can be used here, with the exception of the <code>el</code> option because you can’t create multiple ViewModel instances on the same element. Also see <a href="/guide/composition.html">Composing ViewModels</a>.</p>
+<p><strong>Example</strong></p>
+<figure class="highlight lang-js"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre></td><td class="code"><pre><span class="keyword">var</span> Profile = Vue.extend({
+    tagName: <span class="string">'P'</span>,
+    template: <span class="string">'&#123;&#123;firstName&#125;&#125; &#123;&#123;lastName&#125;&#125; aka &#123;&#123;alias&#125;&#125;'</span>
+})
+
+<span class="keyword">var</span> profile = <span class="keyword">new</span> Profile({
+    data: {
+        firstName : <span class="string">'Walter'</span>,
+        lastName  : <span class="string">'White'</span>,
+        alias     : <span class="string">'Heisenberg'</span>
+    }  
+})
+
+profile.$appendTo(<span class="string">'body'</span>)
+</pre></td></tr></table></figure>
+
+<p>Will result in:</p>
+<figure class="highlight lang-html"><table><tr><td class="gutter"><pre>1
+</pre></td><td class="code"><pre><span class="tag">&lt;<span class="title">p</span>&gt;</span>Walter White aka Heisenberg<span class="tag">&lt;/<span class="title">p</span>&gt;</span>
+</pre></td></tr></table></figure>
+
+<h3 id="Vue-config-28-_options_-7c-_key-2c-_-5b-value-5d-_-29-">Vue.config( options | key, [value] )</h3>
+<ul>
+<li><strong>options</strong> <code>Object</code></li>
+<li><strong>key</strong> <code>String</code></li>
+<li><strong>value</strong> <code>*</code> <em>optional</em></li>
+</ul>
+<p>Configure global settings. This function is overloaded:</p>
+<figure class="highlight lang-js"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+</pre></td><td class="code"><pre><span class="comment">// get the `debug` value</span>
+Vue.config(<span class="string">'debug'</span>) <span class="comment">// false</span>
+<span class="comment">// set the `debug` value</span>
+Vue.config(<span class="string">'debug'</span>, <span class="literal">true</span>)
+<span class="comment">// set multiple options</span>
+Vue.config({
+    debug: <span class="literal">true</span>,
+    prefix: <span class="string">'my'</span>
+})
+</pre></td></tr></table></figure>
+
+<p>Here are the options with their default values:</p>
+<figure class="highlight lang-js"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre></td><td class="code"><pre>{
+    <span class="comment">// prefix for directives</span>
+    prefix: <span class="string">'v'</span>,
+    <span class="comment">// batch DOM updates and render async</span>
+    async: <span class="literal">true</span>,
+    <span class="comment">// log debug info</span>
+    debug: <span class="literal">false</span>,
+    <span class="comment">// supress warnings</span>
+    silent: <span class="literal">false</span>,
+    <span class="comment">// CSS class attached when entering view</span>
+    enterClass: <span class="string">'v-enter'</span>,
+    <span class="comment">// CSS class attached when leaving view</span>
+    leaveClass: <span class="string">'v-leave'</span>
+}
+</pre></td></tr></table></figure>
+
+<h3 id="Vue-directive-28-_id-2c-_-5b-definition-5d-_-29-">Vue.directive( id, [definition] )</h3>
+<ul>
+<li><strong>id</strong> <code>String</code></li>
+<li><strong>definition</strong> <code>Function</code> or <code>Object</code> <em>optional</em></li>
+</ul>
+<p>Register or retrieve a global custom directive. For more details see <a href="/guide/directives.html#Writing_a_Custom_Directive">Writing Custom Directives</a>.</p>
+<h3 id="Vue-filter-28-_id-2c-_definition_-29-">Vue.filter( id, definition )</h3>
+<ul>
+<li><strong>id</strong> <code>String</code></li>
+<li><strong>definition</strong> <code>Function</code> <em>optional</em></li>
+</ul>
+<p>Register or retrieve a global custom filter. For more details see <a href="/guide/filters.html#Writing_a_Custom_Filter">Writing Custom Filters</a>.</p>
+<h3 id="Vue-component-28-_id-2c-_definition_-29-">Vue.component( id, definition )</h3>
+<ul>
+<li><strong>id</strong> <code>String</code></li>
+<li><strong>definition</strong> <code>Function Constructor</code> or <code>Object</code> <em>optional</em></li>
+</ul>
+<p>Register or retrieve a global component. For more details see <a href="/guide/composition.html">Composing ViewModels</a>.</p>
+<h3 id="Vue-transition-28-_id-2c-_definition_-29-">Vue.transition( id, definition )</h3>
+<ul>
+<li><strong>id</strong> <code>String</code></li>
+<li><strong>definition</strong> <code>Object</code> <em>optional</em></li>
+</ul>
+<p>Register or retrieve a global transition definition. For more details see <a href="/guide/transitions.html">Using Transition Effects</a>.</p>
+<h3 id="Vue-partial-28-_id-2c-_definition_-29-">Vue.partial( id, definition )</h3>
+<ul>
+<li><strong>id</strong> <code>String</code></li>
+<li><strong>definition</strong> <code>String</code> or <code>HTMLElement</code> <em>optional</em></li>
+</ul>
+<p>Register or retrieve a global partial. The definition can be a template string, a querySelector that starts with <code>#</code>, or a DOM element (whose innerHTML will be used as the template string.)</p>
+<p><strong>Example</strong></p>
+<p>HTML</p>
+<figure class="highlight lang-html"><table><tr><td class="gutter"><pre>1
+2
+3
+</pre></td><td class="code"><pre><span class="tag">&lt;<span class="title">div</span> <span class="attribute">id</span>=<span class="value">"demo"</span>&gt;</span>
+    &#123;&#123;&gt; avatar&#125;&#125;
+<span class="tag">&lt;/<span class="title">div</span>&gt;</span>
+</pre></td></tr></table></figure>
+
+<p>JavaScript</p>
+<figure class="highlight lang-js"><table><tr><td class="gutter"><pre>1
+2
+3
+4
+5
+6
+7
+8
+</pre></td><td class="code"><pre>Vue.partial(<span class="string">'avatar'</span>, <span class="string">'&lt;img v-attr="src:avatarURL"&gt;'</span>)
+
+<span class="keyword">new</span> Vue({
+    el: <span class="string">'#demo'</span>,
+    data: {
+        avatarURL: <span class="string">'/images/avatar.jpg'</span>
+    }    
+})
+</pre></td></tr></table></figure>
+
+<p>Will result in:</p>
+<figure class="highlight lang-html"><table><tr><td class="gutter"><pre>1
+2
+3
+</pre></td><td class="code"><pre><span class="tag">&lt;<span class="title">div</span> <span class="attribute">id</span>=<span class="value">"demo"</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">img</span> <span class="attribute">src</span>=<span class="value">"/images/avatar.jpg"</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">div</span>&gt;</span>
+</pre></td></tr></table></figure>
+
+<h3 id="Vue-nextTick-28-_callback_-29-">Vue.nextTick( callback )</h3>
+<ul>
+<li><strong>callback</strong> <code>Function</code></li>
+</ul>
+<p>Vue.js batches view updates and execute them all asynchronously. It uses <code>requestAnimationFrame</code> if available and fallsback to <code>setTimeout(fn, 0)</code>. This method calls the callback after the next view update, which can be useful when you want to wait until the view has been updated.</p>
+
+</div>
+        </div>
+        <script>
+            var main = document.getElementById('main'),
+                doc = document.documentElement,
+                body = document.body
+            if (document.querySelector('.sidebar')) {
+                window.addEventListener('scroll', function () {
+                    var top = doc && doc.scrollTop || body.scrollTop
+                    if (top > 94) {
+                        main.className = 'fix-sidebar'
+                    } else {
+                        main.className = ''
+                    }
+                })
+            }
+        </script>
+    </body>
+</html>
