@@ -591,6 +591,9 @@
     };
 
     getLineTokens = function (line, startState) {
+      // regexp must not have capturing parentheses
+      // regexps are ordered -> the first match is used
+
       var rules = {
         start:
           [
@@ -603,17 +606,27 @@
               regex: "\\/\\*.*?\\*\\/"
             },
             {
-              token: "comment", // multi line comment in several lines
+              token: "comment", // multi line comment start
               regex: "\\/\\*.*$",
               next: "comment"
             },
             {
               token: "string", // single line
-              regex: '["][^"]*["]'
+              regex: '["](?:(?:\\\\.)|(?:[^"\\\\]))*?["]'
+            },
+            {
+              token: "string", // multi line string start
+              regex: '["].*\\\\$',
+              next: "qqstring"
             },
             {
               token: "string", // single line
-              regex: "['][^']*[']"
+              regex: "['](?:(?:\\\\.)|(?:[^'\\\\]))*?[']"
+            },
+            {
+              token: "string", // multi line string start
+              regex: "['].*\\\\$",
+              next: "qstring"
             },
             {
               token: "number", // hex
@@ -656,6 +669,30 @@
               token: "comment", // comment spanning whole line
               regex: ".+"
             }
+          ],
+        "qqstring":
+          [
+            {
+              token: "string",
+              regex: '(?:(?:\\\\.)|(?:[^"\\\\]))*?"',
+              next: "start"
+            },
+            {
+              token: "string",
+              regex: '.+'
+            }
+          ],
+        "qstring":
+          [
+            {
+              token: "string",
+              regex: "(?:(?:\\\\.)|(?:[^'\\\\]))*?'",
+              next: "start"
+            },
+            {
+              token: "string",
+              regex: '.+'
+            }
           ]
       };
 
@@ -679,11 +716,18 @@
 
       var match, tokens = [];
 
+      var lastIndex = 0;
+
       while (match = re.exec(line)) {
         var token = {
           type: "text",
           value: match[0]
         }
+
+        if (re.lastIndex == lastIndex) {
+          throw new Error("tokenizer error")
+        }
+        lastIndex = re.lastIndex;
         //console.log(match);
         for (var i = 0; i < state.length; i++) {
           if (match[i + 1]) {
@@ -1873,43 +1917,13 @@
       if (window.JSON) {
         // 兼容低版本浏览器
         var list = JSON.parse(jsonData, function (key, value) { return value; });
-        defaultText = list.map(function (item, index) {
+        defaultText = code + list.map(function (item, index) {
           if ((index + 4) % 3 === 1) {
-            var text = '\n' + item.date + item.title + ': 今天要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark)
-            return {text: text, date: item.date};
+            return '\n' + item.date + item.title + ': 今天要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
           } else {
-            var text = '\n//' + item.title + item.date + '这天不要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
-            return {text: text, date: item.date};
+            return '\n//' + item.title + item.date + '这天不要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
           }
-        })
-        // 1. 创建一个新数组来存放过滤后的结果
-        var filteredItems = [];
-
-        // 2. 获取当前日期，并清除时间部分（兼容IE8的关键步骤）
-        var today = new Date();
-        today.setHours(0, 0, 0, 0); // 将时分秒毫秒归零，只比较日期
-
-        // 3. 使用 for 循环遍历原数组
-        for (var i = 0; i < defaultText.length; i++) {
-          var item = defaultText[i];
-
-          // 4. 解析日期字符串（注意IE8对YYYY-MM-DD格式的解析方式）
-          // 安全做法：将字符串拆分后构造Date对象
-          var dateParts = item.date.split('-');
-          // 注意：月份需要减1，因为JavaScript中月份从0开始（0代表一月）
-          var itemDate = new Date(
-            parseInt(dateParts[0], 10), // 年
-            parseInt(dateParts[1], 10) - 1, // 月
-            parseInt(dateParts[2], 10) // 日
-          );
-
-          // 5. 比较日期（itemDate >= today）
-          if (itemDate >= today) {
-            // 将符合条件的对象加入新数组
-            filteredItems.push(item.text);
-          }
-        }
-        defaultText = code + filteredItems.join('\n') + defaultText;
+        }).join('\n') + defaultText;
       }
 
       return "\nfunction hello() {\n    alert('Hello, IE6兼容模式!');\n}\n\n// 使用说明:\n// 在URL中添加content参数来加载代码\n// 例如: index.html?content=alert('hello');\n" + defaultText;
