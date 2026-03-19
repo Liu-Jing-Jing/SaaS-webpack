@@ -108,11 +108,20 @@
       color: rgb(0, 0, 205);
     }
 
+    .line .xml_pe {
+      color: rgb(104, 104, 91);
+    }
+
+
     .marker-layer .selection {
       position: absolute;
       background: rgba(77, 151, 255, 0.33);
     }
   </style>
+  <script src="script/JSON/json2.js"></script>
+  <script src="script/XML.js"></script>
+  <script src="script/JavaScript.js"></script>
+  <script src="script/Tokenizer.js"></script>
 </head>
 
 <body>
@@ -491,11 +500,12 @@
       }
     }
     // Async BackgroundTokenizer.js
-    function BackgroundTokenizer(onUpdate, onComplete) {
+    function BackgroundTokenizer(tokenizer, onUpdate, onComplete) {
       this.running = false;
       this.textLines = [];
       this.lines = [];
       this.currentLine = 0;
+      this.tokenizer = tokenizer;
 
       this.onUpdate = onUpdate || function (firstLine, lastLine) { };
       this.onComplete = onComplete || function () { };
@@ -514,7 +524,7 @@
           var line = textLines[self.currentLine];
 
           var state = self.currentLine == 0 ? "start" : self.lines[self.currentLine - 1].state;
-          self.lines[self.currentLine] = getLineTokens(line, state);
+          self.lines[self.currentLine] = self.tokenizer.getLineTokens(line, state);
 
           if ((new Date() - workerStart) > 80) {
             self.onUpdate(startLine, self.currentLine);
@@ -544,7 +554,7 @@
 
       if (!this.running) {
         this.running = true;
-        setTimeout(this._worker);
+        setTimeout(this._worker, 50);
       }
     };
 
@@ -560,203 +570,7 @@
         if (row > 0 && this.lines[row - 1]) {
           state = this.lines[row - 1].state;
         }
-        return getLineTokens(this.textLines[row] || "", state).tokens;
-      }
-    };
-
-    var keywords = {
-      "break": 1,
-      "case": 1,
-      "catch": 1,
-      "continue": 1,
-      "default": 1,
-      "delete": 1,
-      "do": 1,
-      "else": 1,
-      "finally": 1,
-      "for": 1,
-      "function": 1,
-      "if": 1,
-      "in": 1,
-      "instanceof": 1,
-      "new": 1,
-      "return": 1,
-      "switch": 1,
-      "throw": 1,
-      "try": 1,
-      "typeof": 1,
-      "var": 1,
-      "while": 1,
-      "with": 1
-    };
-
-    getLineTokens = function (line, startState) {
-      // regexp must not have capturing parentheses
-      // regexps are ordered -> the first match is used
-
-      var rules = {
-        start:
-          [
-            {
-              token: "comment",
-              regex: "\\/\\/.*$"
-            },
-            {
-              token: "comment", // multi line comment in one line
-              regex: "\\/\\*.*?\\*\\/"
-            },
-            {
-              token: "comment", // multi line comment start
-              regex: "\\/\\*.*$",
-              next: "comment"
-            },
-            {
-              token: "string", // single line
-              regex: '["](?:(?:\\\\.)|(?:[^"\\\\]))*?["]'
-            },
-            {
-              token: "string", // multi line string start
-              regex: '["].*\\\\$',
-              next: "qqstring"
-            },
-            {
-              token: "string", // single line
-              regex: "['](?:(?:\\\\.)|(?:[^'\\\\]))*?[']"
-            },
-            {
-              token: "string", // multi line string start
-              regex: "['].*\\\\$",
-              next: "qstring"
-            },
-            {
-              token: "number", // hex
-              regex: "0[xX][0-9a-fA-F]+\\b"
-            },
-            {
-              token: "number", // float
-              regex: "[+-]?\\d+(?:(?:\\.\\d*)?(?:[eE][+-]?\\d+)?)?\\b"
-            },
-            {
-              token: function (value) {
-                if (keywords[value]) {
-                  return "keyword";
-                } else {
-                  return "identifier"
-                }
-              },
-              regex: "[a-zA-Z_][a-zA-Z0-9_]*\\b"
-            },
-            {
-              token: function (value) {
-                //return parens[value];
-                return "text";
-              },
-              regex: "[\\[\\]\\(\\)\\{\\}]"
-            },
-            {
-              token: "text",
-              regex: "\\s+"
-            }
-          ],
-        "comment":
-          [
-            {
-              token: "comment", // closing comment
-              regex: ".*?\\*\\/",
-              next: "start"
-            },
-            {
-              token: "comment", // comment spanning whole line
-              regex: ".+"
-            }
-          ],
-        "qqstring":
-          [
-            {
-              token: "string",
-              regex: '(?:(?:\\\\.)|(?:[^"\\\\]))*?"',
-              next: "start"
-            },
-            {
-              token: "string",
-              regex: '.+'
-            }
-          ],
-        "qstring":
-          [
-            {
-              token: "string",
-              regex: "(?:(?:\\\\.)|(?:[^'\\\\]))*?'",
-              next: "start"
-            },
-            {
-              token: "string",
-              regex: '.+'
-            }
-          ]
-      };
-
-      var regExps = {};
-      for (var key in rules) {
-        var state = rules[key];
-        var ruleRegExps = [];
-
-        for (var i = 0; i < state.length; i++) {
-          ruleRegExps.push(state[i].regex);
-        };
-
-        regExps[key] = new RegExp("(?:(" + ruleRegExps.join(")|(") + ")|(.))", "g");
-      }
-
-
-      var currentState = startState;
-      var state = rules[currentState];
-      var re = regExps[currentState];
-      re.lastIndex = 0;
-
-      var match, tokens = [];
-
-      var lastIndex = 0;
-
-      while (match = re.exec(line)) {
-        var token = {
-          type: "text",
-          value: match[0]
-        }
-
-        if (re.lastIndex == lastIndex) {
-          throw new Error("tokenizer error")
-        }
-        lastIndex = re.lastIndex;
-        //console.log(match);
-        for (var i = 0; i < state.length; i++) {
-          if (match[i + 1]) {
-            if (typeof state[i].token == "function") {
-              token.type = state[i].token(match[0]);
-            } else {
-              token.type = state[i].token;
-            }
-
-            if (state[i].next && state[i].next !== currentState) {
-              currentState = state[i].next;
-              var state = rules[currentState];
-              var lastIndex = re.lastIndex;
-
-              var re = regExps[currentState];
-              re.lastIndex = lastIndex;
-            }
-            break;
-          }
-        };
-
-        tokens.push(token);
-      };
-
-      //console.log(tokens, currentState)
-
-      return {
-        tokens: tokens,
-        state: currentState
+        return this.tokenizer.getLineTokens(this.textLines[row] || "", state).tokens;
       }
     };
 
@@ -1215,7 +1029,10 @@
       this.doc = doc;
       doc.addChangeListener(lib.bind(this.onDocumentChange, this));
       renderer.setDocument(doc);
-      this.tokenizer = new BackgroundTokenizer(lib.bind(this.onTokenizerUpdate, this));
+      this.tokenizer = new BackgroundTokenizer(
+        new Tokenizer(XML.RULES),
+        lib.bind(this.onTokenizerUpdate, this)
+      );
       this.tokenizer.setLines(doc.lines);
       renderer.setTokenizer(this.tokenizer);
       this.cursor = {
@@ -1913,17 +1730,49 @@
           return A;
         };
       }
-
       if (window.JSON) {
         // 兼容低版本浏览器
         var list = JSON.parse(jsonData, function (key, value) { return value; });
-        defaultText = code + list.map(function (item, index) {
+        console.log(list)
+        defaultText = list.map(function (item, index) {
           if ((index + 4) % 3 === 1) {
-            return '\n' + item.date + item.title + ': 今天要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
+            var text = '\n' + item.date + item.title + ': 今天要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark)
+            return { text: text, date: item.date };
           } else {
-            return '\n//' + item.title + item.date + '这天不要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
+            var text = '\n//' + item.title + item.date + '这天不要吃叶酸\n' + '\n' + (item.remark.length > 150 ? item.remark.split('。').join('\n\n') : item.remark);
+            return { text: text, date: item.date };
           }
-        }).join('\n') + defaultText;
+        })
+        // 1. 创建一个新数组来存放过滤后的结果
+        var filteredItems = [];
+
+        // 2. 获取当前日期，并清除时间部分（兼容IE8的关键步骤）
+        var today = new Date();
+        today.setHours(0, 0, 0, 0); // 将时分秒毫秒归零，只比较日期
+
+        // 3. 使用 for 循环遍历原数组
+        for (var i = 0; i < defaultText.length; i++) {
+          var item = defaultText[i];
+
+          // 4. 解析日期字符串（注意IE8对YYYY-MM-DD格式的解析方式）
+          // 安全做法：将字符串拆分后构造Date对象
+          var dateParts = item.date.split('-');
+          // 注意：月份需要减1，因为JavaScript中月份从0开始（0代表一月）
+          var itemDate = new Date(
+            parseInt(dateParts[0], 10), // 年
+            parseInt(dateParts[1], 10) - 1, // 月
+            parseInt(dateParts[2], 10) // 日
+          );
+
+          // 5. 比较日期（itemDate >= today）
+          if (itemDate >= today) {
+            // 将符合条件的对象加入新数组
+            filteredItems.push(item.text);
+          }
+        }
+        defaultText = code + defaultText.map(function (item) {
+          return item.text
+        }).join('\n');
       }
 
       return "\nfunction hello() {\n    alert('Hello, IE6兼容模式!');\n}\n\n// 使用说明:\n// 在URL中添加content参数来加载代码\n// 例如: index.html?content=alert('hello');\n" + defaultText;
