@@ -21,6 +21,12 @@ import TabItem from './Tab-item'
 import Swiper from './Swiper'
 import SwiperItem from './Swiper/Swiper-item'
 import Sticky from './sticky/'
+import Picker from './picker/'
+import Datetime from './datetime/'
+import Popup from './popup/'
+import Range from './range/'
+import Actionsheet from './Actionsheet'
+import Clocker from './clocker/'
 
 const Vuee = {
   Radio,
@@ -45,7 +51,13 @@ const Vuee = {
   TabItem,
   Swiper,
   SwiperItem,
-  Sticky
+  Sticky,
+  Picker,
+  Datetime,
+  Popup,
+  Range,
+  Actionsheet,
+  Clocker
 }
 
 module.exports = Vuee
