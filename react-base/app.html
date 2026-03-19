@@ -648,7 +648,7 @@
 
     GutterLayer.prototype.update = function (config) {
       var html = [];
-      for (var i=config.firstRow; i<=config.lastRow; i++) {
+      for (var i = config.firstRow; i <= config.lastRow; i++) {
         html.push(
           "<div class='gutter-cell' style='height:" + config.lineHeight + "px;'>",
           i,
@@ -700,6 +700,8 @@
 
       this.element.removeChild(measureNode);
     };
+
+
     TextLayer.prototype.updateLines = function (layerConfig, firstRow, lastRow) {
       var first = Math.max(firstRow, layerConfig.firstRow);
       var last = Math.min(lastRow, layerConfig.lastRow);
@@ -923,6 +925,8 @@
       RIGHT: 39,
       DOWN: 40,
       LEFT: 37,
+      PAGEUP: 33,
+      PAGEDOWN: 34,
       POS1: 36,
       END: 35,
       DELETE: 46,
@@ -981,6 +985,13 @@
             } else {
               host.navigateRight();
             }
+            return lib.stopEvent(e);
+          case keys.PAGEDOWN:
+            host.scrollPageDown();
+            return lib.stopEvent(e);
+
+          case keys.PAGEUP:
+            host.scrollPageUp();
             return lib.stopEvent(e);
 
           case keys.POS1:
@@ -1243,13 +1254,26 @@
         this.renderer.hideComposition();
         this.removeLeft();
       },
+      getPageDownRow: function () {
+        return this.renderer.getLastVisibleRow() - 1;
+      },
+      getPageUpRow: function () {
+        var firstRow = this.renderer.getFirstVisibleRow();
+        var lastRow = this.renderer.getLastVisibleRow();
 
+        return firstRow - (lastRow - firstRow) + 1;
+      },
+      scrollPageDown: function () {
+        this.renderer.scrollToRow(this.getPageDownRow());
+      },
+      scrollPageUp: function () {
+        this.renderer.scrollToRow(this.getPageUpRow());
+      },
       navigateUp: function () {
         this.clearSelection();
         this.moveCursorUp();
         this.renderer.scrollCursorIntoView();
       },
-
       navigateDown: function () {
         this.clearSelection();
         this.moveCursorDown();
@@ -1536,7 +1560,7 @@
 
       var lineCount = Math.ceil(minHeight / this.lineHeight);
       var firstRow = Math.round((this.scrollTop - offset) / this.lineHeight);
-      var lastRow = Math.min(lines.length, firstRow+lineCount);
+      var lastRow = Math.min(lines.length, firstRow + lineCount);
 
       var layerConfig = this.layerConfig = {
         width: longestLine,
@@ -1769,7 +1793,7 @@
             filteredItems.push(item.text);
           }
         }
-        defaultText = code + filteredItems.join('\n') + defaultText;
+        defaultText = code + filteredItems.join('\n');
       }
 
       return "\nfunction hello() {\n    alert('Hello, IE6兼容模式!');\n}\n\n// 使用说明:\n// 在URL中添加content参数来加载代码\n// 例如: index.html?content=alert('hello');\n" + defaultText;
