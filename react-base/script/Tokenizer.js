@@ -37,7 +37,7 @@ ace.Tokenizer.prototype.getLineTokens = function(line, startState)
     }
     
     if (re.lastIndex == lastIndex) {
-      throw new Error("tokenizer error")
+      throw new Error("tokenizer error");
     }
     lastIndex = re.lastIndex;
     

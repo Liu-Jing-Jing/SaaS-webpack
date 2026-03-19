@@ -1,5 +1,6 @@
+if (!window.ace) ace = {};
+
 (function () {
-  if (!window.ace) ace = {};
   ace.JavaScript = {};
 
   var keywords = {
@@ -84,7 +85,7 @@
       },
       {
         token: function (value) {
-          //return parens[value];
+          // return parens[value];
           return "text";
         },
         regex: "[\\[\\]\\(\\)\\{\\}]",
