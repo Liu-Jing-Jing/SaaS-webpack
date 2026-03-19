@@ -527,12 +527,12 @@
           var state = self.currentLine == 0 ? "start" : self.lines[self.currentLine - 1].state;
           self.lines[self.currentLine] = self.tokenizer.getLineTokens(line, state);
           // 处理80毫秒后休息0.02秒再继续处理代码高亮逻辑
-          if ((new Date() - workerStart) > 80) {
+          // only check every 30 lines
+          processedLines += 1;
+          if ((processedLines % 30 == 0) && (new Date() - workerStart) > 20) {
             self.onUpdate(startLine, self.currentLine);
-            return setTimeout(self._worker, 20);
+            return setTimeout(self._worker, 10);
           }
-
-          self.currentLine++;
         }
 
         self.running = false;
@@ -988,13 +988,20 @@
             }
             return lib.stopEvent(e);
           case keys.PAGEDOWN:
-            host.scrollPageDown();
+            if (e.shiftKey) {
+              host.selectPageDown();
+            } else {
+              host.scrollPageDown();
+            }
             return lib.stopEvent(e);
 
           case keys.PAGEUP:
-            host.scrollPageUp();
+            if (e.shiftKey) {
+              host.selectPageUp();
+            } else {
+              host.scrollPageUp();
+            }
             return lib.stopEvent(e);
-
           case keys.POS1:
             if (e.shiftKey) {
               host.selectLineStart();
@@ -1255,6 +1262,13 @@
         this.renderer.hideComposition();
         this.removeLeft();
       },
+      getFirstVisibleRow: function () {
+        return this.renderer.getFirstVisibleRow();
+      },
+
+      getLastVisibleRow: function () {
+        return this.renderer.getLastVisibleRow();
+      },
       getPageDownRow: function () {
         return this.renderer.getLastVisibleRow() - 1;
       },
@@ -1474,7 +1488,26 @@
       selectLineEnd: function () {
         this._moveSelection(this.moveCursorLineEnd);
       },
+      selectPageDown: function () {
+        var visibleRows = this.getLastVisibleRow() - this.getFirstVisibleRow();
+        var row = this.getPageDownRow() + Math.round(visibleRows / 2);
 
+        this.scrollPageDown();
+
+        this._moveSelection(function () {
+          this.moveCursorTo(row, this.cursor.column);
+        });
+      },
+      selectPageUp: function () {
+        var visibleRows = this.getLastVisibleRow() - this.getFirstVisibleRow();
+        var row = this.getPageUpRow() + Math.round(visibleRows / 2);
+
+        this.scrollPageUp();
+
+        this._moveSelection(function () {
+          this.moveCursorTo(row, this.cursor.column);
+        });
+      },
       selectCurrentLine: function () {
         this.setSelectionAnchor(this.cursor.row, 0);
         this._moveSelection(function () {
