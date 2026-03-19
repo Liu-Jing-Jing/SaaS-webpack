@@ -1,6 +1,5 @@
-const Scroller = require('../picker/scroller')
-const formater = require('./format')
-const $ = window.$
+import Scroller from '../picker/scroller'
+import { each, trimZero, addZero, getMaxDay, parseRow, parseDate, getElement, toElement, removeElement } from './util'
 
 const MASK_TEMPLATE = '<div class="dp-mask"></div>'
 
@@ -60,82 +59,6 @@ var DEFAULT_CONFIG = {
   cancelText: 'cancel'
 }
 
-function each (obj, fn) {
-  for (var key in obj) {
-    if (obj.hasOwnProperty(key)) {
-      if (fn.call(obj[key], key, obj[key]) === false) {
-        break
-      }
-    }
-  }
-}
-
-function trimZero (val) {
-  val = String(val)
-  val = val ? parseFloat(val.replace(/^0+/g, '')) : ''
-  val = val || 0
-  val = val + ''
-  return val
-}
-
-function addZero (val) {
-  val = String(val)
-  return val.length < 2 ? '0' + val : val
-}
-
-function isLeapYear (year) {
-  return year % 100 !== 0 && year % 4 === 0 || year % 400 === 0
-}
-
-function getMaxDay (year, month) {
-  year = parseFloat(year)
-  month = parseFloat(month)
-  if (month === 2) {
-    return isLeapYear(year) ? 29 : 28
-  }
-  return [4, 6, 9, 11].indexOf(month) >= 0 ? 30 : 31
-}
-
-function parseRow (tmpl, value) {
-  return tmpl.replace(/\{value\}/g, value)
-}
-
-// parse Date String
-function parseDate (format, value) {
-  var formatParts = format.split(/[^A-Z]+/)
-  var valueParts = value.split(/\D+/)
-  if (formatParts.length !== valueParts.length) {
-    // throw 'Invalid format or value'
-    // 当日期格式不对时，默认为当前日期
-    var date = formater(new Date(), format.toLowerCase())
-    valueParts = date.split(/\D+/)
-  }
-
-  var result = {}
-
-  for (var i = 0; i < formatParts.length; i++) {
-    if (formatParts[i]) {
-      result[formatParts[i]] = valueParts[i]
-    }
-  }
-  return result
-}
-
-function getElement (expr) {
-  return (typeof expr === 'string') ? document.querySelector(expr) : expr
-}
-
-// HTML to Element
-function toElement (html) {
-  var tempContainer = document.createElement('div')
-  tempContainer.innerHTML = html
-  return tempContainer.firstElementChild
-}
-
-function removeElement (el) {
-  el && el.parentNode.removeChild(el)
-}
-
 function renderScroller (el, data, value, fn) {
   var scroller = new Scroller(el, {
     data: data,
@@ -159,9 +82,9 @@ function showMask () {
     MASK && (MASK.style.opacity = 0.5)
   }, 0)
 
-  $(MASK).click(function () {
+  MASK.addEventListener('click', function () {
     CURRENT_PICKER && CURRENT_PICKER.hide()
-  })
+  }, false)
 }
 
 function hideMask () {
@@ -191,10 +114,10 @@ function DatetimePicker (config) {
     trigger = self.trigger = getElement(trigger)
     output = self.output = getElement(output)
 
-    $(trigger).click(function (e) {
+    trigger.addEventListener('click', function (e) {
       e.preventDefault()
       self.show(self.value)
-    })
+    }, false)
   }
 }
 
@@ -217,7 +140,6 @@ DatetimePicker.prototype = {
       each(TYPE_MAP, function (type) {
         self[type + 'Scroller'] && self[type + 'Scroller'].select(trimZero(newValueMap[type]), false)
       })
-
     } else {
       var container = self.container = toElement(config.template)
 
@@ -261,31 +183,30 @@ DatetimePicker.prototype = {
             self._setDayScroller(currentYear, currentValue, currentDay)
           }
         })
-
       })
 
       if (!self.renderText) {
         if (self.config.confirmText) {
-          $(self.find('[data-role=confirm]')).text(self.config.confirmText)
+          self.find('[data-role=confirm]').innerText = self.config.confirmText
         }
 
         if (self.config.cancelText) {
-          $(self.find('[data-role=cancel]')).text(self.config.cancelText)
+          self.find('[data-role=cancel]').innerText = self.config.cancelText
         }
         self.renderText = true
       }
 
       this.show(value)
 
-      $(self.find('[data-role=cancel]')).click(function (e) {
+      self.find('[data-role=cancel]').addEventListener('click', function (e) {
         e.preventDefault()
         self.hide()
-      })
+      }, false)
 
-      $(self.find('[data-role=confirm]')).on('click', function (e) {
+      self.find('[data-role=confirm]').addEventListener('click', function (e) {
         e.preventDefault()
         self.confirm()
-      })
+      }, false)
     }
 
     showMask()

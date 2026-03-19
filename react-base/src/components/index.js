@@ -1,12 +1,12 @@
 import Radio from './radio/'
 import DevTip from './dev-tip/'
-import Input from './input/'
+import XInput from './x-input/'
 import Number from './number/'
 import Cell from './cell/'
 import InlineDesc from './inline-desc/'
 import Checklist from './checklist/'
 import Switch from './switch/'
-import Textarea from './textarea/'
+import XTextarea from './x-textarea/'
 import Group from './group/'
 import GroupTitle from './group-title/'
 import Box from './box/'
@@ -17,8 +17,8 @@ import Flexbox from './flexbox/'
 import FlexboxItem from './flexbox-item/'
 import Tab from './tab/'
 import TabItem from './tab-item/'
-import Swiper from './Swiper'
-import SwiperItem from './Swiper/Swiper-item'
+import Swiper from './swiper'
+import SwiperItem from './swiper/Swiper-item'
 import Sticky from './sticky/'
 import Picker from './picker/'
 import Datetime from './datetime/'
@@ -54,7 +54,7 @@ const vux = {
   Radio,
   Group,
   DevTip,
-  Input,
+  XInput,
   GroupTitle,
   Number,
   Checklist,
@@ -65,7 +65,7 @@ const vux = {
   Cell,
   InlineDesc,
   XButton,
-  Textarea,
+  XTextarea,
   Flexbox,
   FlexboxItem,
   Tab,
