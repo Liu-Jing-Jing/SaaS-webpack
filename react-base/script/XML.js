@@ -1,73 +1,96 @@
-(function () {
-  window.XML = {};
+(function() {
 
+  window.XML = {};
+  
   // regexp must not have capturing parentheses
   // regexps are ordered -> the first match is used
-
+  
   XML.RULES = {
-    start: [
+    start :
+    [
       {
         token: "text",
         regex: "<\\!\\[CDATA\\[",
-        next: "cdata",
+        next: "cdata"
       },
       {
         token: "xml_pe",
-        regex: "<\\?.*?\\?>",
+        regex: "<\\?.*?\\?>"
+      },
+      {
+        token: "comment",
+        regex: "<\\!--",
+        next: "comment"
       },
       {
         token: "text", // opening tag
         regex: "<",
-        next: "tag",
+        next: "tag"
       },
       {
         token: "text",
-        regex: "\\s+",
+        regex: "\\s+"
       },
       {
         token: "text",
-        regex: ".+",
-      },
+        regex: ".+"
+      }    
     ],
-
-    tag: [
+    
+    tag:
+    [
       {
         token: "text",
         regex: ">",
-        next: "start",
+        next: "start"
       },
       {
         token: "keyword",
-        regex: "[-_a-zA-Z0-9:]+",
-      },
+        regex: "[-_a-zA-Z0-9:]+"
+      },    
       {
         token: "text",
-        regex: "\\s+",
+        regex: "\\s+"
       },
       {
         token: "string",
-        regex: '".*?"',
+        regex: '".*?"'
       },
       {
         token: "string",
-        regex: "'.*?'",
-      },
+        regex: "'.*?'"
+      }
     ],
-
-    cdata: [
+    
+    cdata:
+    [
       {
         token: "text",
         regex: "\\]\\]>",
-        next: "start",
-      },
-      {
-        token: "string",
-        regex: "\\s+",
+        next: "start"
       },
       {
         token: "text",
-        regex: ".+",
+        regex: "\\s+"
       },
+      {
+        token: "text",
+        regex: ".+"
+      }
     ],
+    
+    comment:
+    [
+      {
+        token: "comment",
+        regex: ".*?-->",
+        next: "start"
+      },
+      {
+        token: "comment",
+        regex: ".+"
+      }
+    ]
   };
-})();
+  
+  })();
