@@ -9,18 +9,17 @@
   <script>
     // 兼容2013年之后的浏览器Firefox 25+
     if (typeof Object.defineProperty === 'function' && typeof Array.prototype.find === 'function') {
-      document.write('<script src="./atom/v0.1/ace.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/theme-twilight.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/mode-python.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/mode-php.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/mode-javascript.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/mode-html.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/v0.1/mode-css.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/JSON/jquery.js" type="text/javascript" charset="utf-8"><\/script>');
-      document.write('<script src="./atom/JSON/underscore.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/ace.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/theme-twilight.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/mode-python.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/mode-php.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/mode-javascript.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/mode-html.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/v0.1/mode-css.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/JSON/jquery.js" type="text/javascript" charset="utf-8"><\/script>');
+      document.write('<script src="./script/JSON/underscore.js" type="text/javascript" charset="utf-8"><\/script>');
     }
   </script>
-  <script src="./src/libs/polyfills.js"></script>
   <script>
     /**
      * React v0.4.0
@@ -1604,6 +1603,7 @@
           return (majorVersion < 5) || (majorVersion === 5 && minorVersion < 1);
         }
       }
+      // iOS 5.0和 Safari 5 for Leopard ~ Mojave
       return false;
     }
     if (!isLegacyBrowser() || typeof Object.defineProperty !== 'function') {

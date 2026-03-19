@@ -1,7 +1,7 @@
 /** @jsx React.DOM */
 
-var ComponentA = require('./components/a.jsx')
-var ComponentB = require('./components/b.jsx')
+var ComponentA = require('./a.jsx')
+var ComponentB = require('./b.jsx')
 
 module.exports = React.createClass({
   handleClick: function(event) {

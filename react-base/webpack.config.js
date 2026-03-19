@@ -11,7 +11,7 @@ module.exports = {
   resolve: {
     extensions: ['', '.js', '.jsx'],
     alias: {
-      'react': __dirname + '/src/react-external.js'
+      'react': __dirname + '/src/React/react-external.js'
     }
   },
   module: {

@@ -1,7 +1,8 @@
 require('./libs/polyfills.js')
+
 // var React = require('./libs/react.min.0.3.js')
 
-var App = require('./app.jsx')
+var App = require('./React/app.jsx')
 // var ComponentA = require('./components/a.jsx')
 // var ComponentB = require('./components/b.jsx')
 
