@@ -2,9 +2,9 @@
 <a class="weui_cell" href="javascript:">
   <div class="weui_cell_bd weui_cell_primary">
     <p>{{title}}</p>
-    <inline-desc v-if="inline_desc">{{inline_desc}}</inline-desc>
+    <inline-desc v-if="inlineDesc">{{inlineDesc}}</inline-desc>
   </div>
-  <div class="weui_cell_ft with_arrow vuee-datetime-value">{{value}}</div>
+  <div class="weui_cell_ft with_arrow vux-datetime-value">{{value}}</div>
 </a>
 </template>
 
@@ -12,8 +12,10 @@
 import Picker from './datetimepicker'
 import Group from '../Group'
 import InlineDesc from '../Inline-desc'
+import Base from '../../libs/base'
 
 export default {
+  mixins: [Base],
   components: {
     Group,
     InlineDesc
@@ -32,17 +34,45 @@ export default {
       default: '',
       twoWay: true
     },
-    inline_desc: {
+    inlineDesc: {
       type: String
     },
     placeholder: {
       type: String
     },
-    min_year: {
+    minYear: {
       type: Number
     },
-    max_year: {
+    maxYear: {
       type: Number
+    },
+    confirmText: {
+      type: String,
+      default: 'ok'
+    },
+    cancelText: {
+      type: String,
+      default: 'cancel'
+    },
+    yearRow: {
+      type: String,
+      default: '{value}'
+    },
+    monthRow: {
+      type: String,
+      default: '{value}'
+    },
+    dayRow: {
+      type: String,
+      default: '{value}'
+    },
+    hourRow: {
+      type: String,
+      default: '{value}'
+    },
+    minuteRow: {
+      type: String,
+      default: '{value}'
     }
   },
   created () {
@@ -50,23 +80,29 @@ export default {
   },
   ready () {
     var _this = this
-    console.log(this.$el)
-    const uuid = Math.random().toString(36).substring(3, 8)
-    this.$el.setAttribute('id', 'vuee-datetime-' + uuid)
-    var options = {
-      trigger: '#vuee-datetime-' + uuid,
+    const uuid = this.uuid
+    this.$el.setAttribute('id', 'vux-datetime-' + uuid)
+    let options = {
+      trigger: '#vux-datetime-' + uuid,
       format: _this.format,
       value: _this.value,
-      output: '.vuee-datetime-value',
+      output: '.vux-datetime-value',
+      confirmText: _this.confirmText,
+      cancelText: _this.cancelText,
+      yearRow: _this.yearRow,
+      monthRow: _this.monthRow,
+      dayRow: _this.dayRow,
+      hourRow: _this.hourRow,
+      minuteRow: _this.minuteRow,
       onConfirm: function (value) {
         _this.value = value
       }
     }
-    if (this.min_year) {
-      options.minYear = this.min_year
+    if (this.minYear) {
+      options.minYear = this.minYear
     }
-    if (this.max_year) {
-      options.maxYear = this.max_year
+    if (this.maxYear) {
+      options.maxYear = this.maxYear
     }
     this.picker = new Picker(options)
   },

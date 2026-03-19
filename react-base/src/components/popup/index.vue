@@ -1,5 +1,5 @@
 <template>
-  <div v-show="show" transition="popup" :style="{height:height}">
+  <div v-show="show" transition="popup" :style="{height:height}" class="vux-popup">
     <slot></slot>
   </div>
 </template>
@@ -21,7 +21,6 @@ export default {
   ready () {
     var _this = this
     this.popup = new Popup({
-      input: '#JS_dialog',
       container: _this.$el,
       innerHTML: '',
       onOpen: function (dialog) {
@@ -40,11 +39,17 @@ export default {
         this.popup.hide()
       }
     }
+  },
+  beforeDestroy () {
+    this.popup.destroy()
   }
 }
 </script>
 
 <style>
+.vux-popup {
+  border-top: 2px solid #04BE02;
+}
 .picker-dialog {
   position: fixed;
   left: 0;

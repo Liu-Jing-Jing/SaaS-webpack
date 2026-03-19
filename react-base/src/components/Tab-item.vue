@@ -1,16 +1,21 @@
 <template>
-  <div class="vuee-tab-item" :class="{'vuee-tab-selected':selected}" :style="{borderWidth:$parent.line_width+'px',borderColor:$parent.color,color:$parent.color}"><slot></slot></div>
+  <div class="vux-tab-item" :class="{'vux-tab-selected':selected}" :style="{borderWidth:$parent.lineWidth+'px',borderColor:$parent.activeColor,color:selected ? $parent.activeColor : $parent.defaultColor, 'border': $parent.animate ? 'none' : 'auto'}" @click="tabClick()">
+    <slot></slot>
+  </div>
 </template>
 
 <script>
   export default {
-    ready () {
-    },
     props: {
       selected: {
         type: Boolean,
         required: false,
         default: false
+      }
+    },
+    methods: {
+      tabClick: function () {
+        this.$dispatch('index:change', this.$el.getAttribute('data-index'))
       }
     }
   }

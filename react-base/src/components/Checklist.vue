@@ -1,25 +1,32 @@
 <template>
-    <div class="weui_cells_title">{{title}}<span v-show="!valid && dirty" style="color:#E64340padding-left:0.3em">{{error}}</span></div>
-    <div class="weui_cells weui_cells_checkbox">
+  <div class="weui_cells_title">{{title}}</div>
+  <div class="weui_cells weui_cells_checkbox">
     <label class="weui_cell weui_check_label" for="checkbox_{{uuid}}_{{index}}" v-for="(index,one) in options">
-        <div class="weui_cell_hd">
-            <input type="checkbox" class="weui_check" value="{{one}}" v-model="value" id="checkbox_{{uuid}}_{{index}}">
-            <i class="weui_icon_checked"></i>
-        </div>
-        <div class="weui_cell_bd weui_cell_primary">
-            <p>{{one}}</p>
-        </div>
+      <div class="weui_cell_hd">
+        <input type="checkbox" class="weui_check" value="{{one}}" v-model="value" id="checkbox_{{uuid}}_{{index}}">
+        <i class="weui_icon_checked"></i>
+      </div>
+      <div class="weui_cell_bd weui_cell_primary">
+        <p>{{one}}</p>
+      </div>
     </label>
-</div>
+  </div>
+  <tip v-show="!valid && dirty"><icon type="warn" class="icon_small"></icon>{{error}}</tip>
 </template>
 
 <script>
 import Base from '../libs/base'
+import Tip from './Tip'
+import Icon from './Icon'
 import {
   shuffle
 } from 'lodash'
 
 export default {
+  components: {
+    Tip,
+    Icon
+  },
   mixins: [Base],
   props: {
     title: {
@@ -44,12 +51,12 @@ export default {
       type: Number,
       required: false
     },
-    fill_mode: {
+    fillMode: {
       type: Boolean,
       required: false,
       default: false
     },
-    random_order: {
+    randomOrder: {
       type: Boolean,
       required: false,
       default: false
@@ -80,7 +87,7 @@ export default {
       this.min = 0
     }
 
-    if (this.random_order) {
+    if (this.randomOrder) {
       this.options = shuffle(this.options)
     }
   },
@@ -101,7 +108,6 @@ export default {
   },
   data () {
     return {
-      uuid: Math.random().toString(36).substring(3, 8)
     }
   },
   watch: {
@@ -111,3 +117,9 @@ export default {
   }
 }
 </script>
+
+<style>
+.weui_cells_checkbox > label > * {
+  pointer-events: none;
+}
+</style>
