@@ -1,0 +1,78 @@
+<template>
+  <div>
+    <br/>
+    <br/>
+    <br/>
+    <sticky>
+      <tab :line_width=1>
+        <tab-item :selected=true>正在正映</tab-item>
+        <tab-item>即将上映</tab-item>
+      </tab>
+    </sticky>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+  </div>
+</template>
+
+<script>
+  import { Tab, TabItem, Sticky } from '../components/'
+  export default {
+    components: {
+      Tab,
+      TabItem,
+      Sticky
+    }
+  }
+</script>
