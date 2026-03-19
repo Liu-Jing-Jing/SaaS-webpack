@@ -1,5 +1,6 @@
 (function () {
-  window.JavaScript = {};
+  if (!window.ace) ace = {};
+  ace.JavaScript = {};
 
   var keywords = {
     break: 1,
@@ -30,7 +31,7 @@
   // regexp must not have capturing parentheses
   // regexps are ordered -> the first match is used
 
-  JavaScript.RULES = {
+  ace.JavaScript.RULES = {
     start: [
       {
         token: "comment",

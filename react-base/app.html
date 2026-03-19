@@ -130,11 +130,10 @@
 
   <script type="text/javascript" charset="utf-8">
     // lib.js
+    if (!window.ace) ace = {};
     (function () {
 
-      window.lib = {};
-
-      lib.addListener = function (elem, type, callback) {
+      ace.addListener = function (elem, type, callback) {
         if (elem.addEventListener) {
           return elem.addEventListener(type, callback, false);
         }
@@ -147,7 +146,7 @@
         }
       }
 
-      lib.removeListener = function (elem, type, callback) {
+      ace.removeListener = function (elem, type, callback) {
         if (elem.removeEventListener) {
           return elem.removeEventListener(type, callback, false);
         }
@@ -156,7 +155,7 @@
         }
       }
 
-      lib.setText = function (elem, text) {
+      ace.setText = function (elem, text) {
         if (elem.innerText !== undefined) {
           elem.innerText = text;
         }
@@ -165,27 +164,27 @@
         }
       }
 
-      lib.stopEvent = function (e) {
-        lib.stopPropagation(e);
-        lib.preventDefault(e);
+      ace.stopEvent = function (e) {
+        ace.stopPropagation(e);
+        ace.preventDefault(e);
         return false;
       }
 
-      lib.stopPropagation = function (e) {
+      ace.stopPropagation = function (e) {
         if (e.stopPropagation)
           e.stopPropagation();
         else
           e.cancelBubble = true;
       }
 
-      lib.preventDefault = function (e) {
+      ace.preventDefault = function (e) {
         if (e.preventDefault)
           e.preventDefault();
         else
           e.returnValue = false;
       }
 
-      lib.inherits = function (ctor, superCtor) {
+      ace.inherits = function (ctor, superCtor) {
         var tempCtor = function () { };
         tempCtor.prototype = superCtor.prototype;
         ctor.super_ = superCtor.prototype;
@@ -193,23 +192,23 @@
         ctor.prototype.constructor = ctor;
       };
 
-      lib.getInnerWidth = function (element) {
+      ace.getInnerWidth = function (element) {
         return (
-          parseInt(lib.computedStyle(element, "paddingLeft")) +
-          parseInt(lib.computedStyle(element, "paddingRight")) +
+          parseInt(ace.computedStyle(element, "paddingLeft")) +
+          parseInt(ace.computedStyle(element, "paddingRight")) +
           element.clientWidth
         );
       };
 
-      lib.getInnerHeight = function (element) {
+      ace.getInnerHeight = function (element) {
         return (
-          parseInt(lib.computedStyle(element, "paddingTop")) +
-          parseInt(lib.computedStyle(element, "paddingBottom")) +
+          parseInt(ace.computedStyle(element, "paddingTop")) +
+          parseInt(ace.computedStyle(element, "paddingBottom")) +
           element.clientHeight
         );
       };
 
-      lib.computedStyle = function (element, style) {
+      ace.computedStyle = function (element, style) {
         if (window.getComputedStyle) {
           return (window.getComputedStyle(element, null))[style];
         } else {
@@ -217,7 +216,7 @@
         }
       }
 
-      lib.scrollbarHeight = function () {
+      ace.scrollbarHeight = function () {
         var el = document.createElement("div");
         var style = el.style;
 
@@ -233,13 +232,13 @@
         return height;
       }
 
-      lib.bind = function (fcn, context) {
+      ace.bind = function (fcn, context) {
         return function () {
           return fcn.apply(context, arguments);
         }
       }
 
-      lib.capture = function (el, eventHandler, releaseCaptureHandler) {
+      ace.capture = function (el, eventHandler, releaseCaptureHandler) {
         function onMouseMove(e) {
           eventHandler(e);
           e.stopPropagation();
@@ -259,16 +258,16 @@
         document.addEventListener("mouseup", onMouseUp, true);
       }
 
-      lib.addMouseWheelListener = function (el, callback) {
+      ace.addMouseWheelListener = function (el, callback) {
         var listener = function (e) {
           e.wheel = (e.wheelDelta) ? e.wheelDelta / 120 : -(e.detail || 0) / 3;
           callback(e);
         }
-        lib.addListener(el, "DOMMouseScroll", listener);
-        lib.addListener(el, "mousewheel", listener);
+        ace.addListener(el, "DOMMouseScroll", listener);
+        ace.addListener(el, "mousewheel", listener);
       };
 
-      lib.autoremoveListener = function (el, type, callback, timeout) {
+      ace.autoremoveListener = function (el, type, callback, timeout) {
         var listener = function (e) {
           clearTimeout(timeoutId);
           remove();
@@ -276,231 +275,232 @@
         }
 
         var remove = function () {
-          lib.removeListener(el, type, listener);
+          ace.removeListener(el, type, listener);
         };
 
-        lib.addListener(el, type, listener);
+        ace.addListener(el, type, listener);
         var timeoutId = setTimeout(remove, timeout);
       }
 
-      lib.addTripleClickListener = function (el, callback) {
-        lib.addListener(el, "mousedown", function () {
-          lib.autoremoveListener(el, "mousedown", function () {
-            lib.autoremoveListener(el, "mousedown", callback, 300);
+      ace.addTripleClickListener = function (el, callback) {
+        ace.addListener(el, "mousedown", function () {
+          ace.autoremoveListener(el, "mousedown", function () {
+            ace.autoremoveListener(el, "mousedown", callback, 300);
           }, 300);
         });
       }
 
     })();
-
     // TextDocument js
-    function TextDocument(text) {
+    if (!window.ace) ace = {};
+
+    ace.TextDocument = function (text) {
       this.lines = this._split(text);
       this.modified = true;
 
       this.listeners = [];
     }
 
-    TextDocument.prototype =
-    {
-      _split: function (text) {
-        return text.split(/[\n\r]/)
-      },
-      addChangeListener: function (listener) {
-        this.listeners.push(listener);
-      },
+    ace.TextDocument.prototype._split = function (text) {
+      return text.split(/[\n\r]/)
+    };
 
-      fireChangeEvent: function (firstRow, lastRow) {
-        for (var i = 0; i < this.listeners.length; i++) {
-          this.listeners[i](firstRow, lastRow);
-        };
-      },
-      getWidth: function () {
-        if (this.modified) {
-          this.modified = false;
+    ace.TextDocument.prototype.addChangeListener = function (listener) {
+      this.listeners.push(listener);
+    };
 
-          var lines = this.lines;
-          var longestLine = 0;
-          for (var i = 0; i < lines.length; i++) {
-            longestLine = Math.max(longestLine, lines[i].length);
-          }
-          this.width = longestLine;
+    ace.TextDocument.prototype.fireChangeEvent = function (firstRow, lastRow) {
+      for (var i = 0; i < this.listeners.length; i++) {
+        this.listeners[i](firstRow, lastRow);
+      };
+    };
+
+    ace.TextDocument.prototype.getWidth = function () {
+      if (this.modified) {
+        this.modified = false;
+
+        var lines = this.lines;
+        var longestLine = 0;
+        for (var i = 0; i < lines.length; i++) {
+          longestLine = Math.max(longestLine, lines[i].length);
         }
-        return this.width;
-      },
-
-      getLine: function (row) {
-        return this.lines[row] || "";
-      },
-
-      keywords: {
-        "break": 1,
-        "case": 1,
-        "catch": 1,
-        "continue": 1,
-        "default": 1,
-        "delete": 1,
-        "do": 1,
-        "else": 1,
-        "finally": 1,
-        "for": 1,
-        "function": 1,
-        "if": 1,
-        "in": 1,
-        "instanceof": 1,
-        "new": 1,
-        "return": 1,
-        "switch": 1,
-        "throw": 1,
-        "try": 1,
-        "typeof": 1,
-        "var": 1,
-        "while": 1,
-        "with": 1
-      },
-
-      getLineTokens: function (row) {
-        var tokens = [];
-
-        var re = /(?:(\s+)|("[^"]*")|('[^']*')|([\[\]\(\)\{\}])|([a-zA-Z_][a-zA-Z0-9_]*)|(\/\/.*)|(.))/g
-        re.lastIndex = 0;
-
-        var match;
-        var line = this.getLine(row);
-        while (match = re.exec(line)) {
-          var token = {
-            type: "text",
-            value: match[0]
-          }
-
-          if (match[2] || match[3]) {
-            token.type = "string";
-          } else if (match[5] && this.keywords[match[5]]) {
-            token.type = "keyword";
-          } else if (match[6]) {
-            token.type = "comment";
-          }
-
-          tokens.push(token);
-        };
-
-        return tokens;
-      },
-
-      getLength: function () {
-        return this.lines.length;
-      },
-
-      getTextRange: function (range) {
-        if (range.start.row == range.end.row) {
-          return this.lines[range.start.row].substring(range.start.column, range.end.column);
-        } else {
-          var lines = [];
-          lines.push(this.lines[range.start.row].substring(range.start.column));
-          lines.push.apply(lines, this.lines.slice(range.start.row + 1, range.end.row));
-          lines.push(this.lines[range.end.row].substring(0, range.end.column));
-
-          return lines.join("\n");
-        }
-      },
-
-
-      insert: function (position, text) {
-        var end = this._insert(position, text);
-        this.fireChangeEvent(
-          position.row,
-          position.row == end.row ? position.row : undefined
-        );
-        return end;
-      },
-
-      _insert: function (position, text) {
-        this.modified = true;
-
-        var newLines = this._split(text);
-
-        if (text == "\n") {
-          var line = this.lines[position.row] || "";
-          this.lines[position.row] = line.substring(0, position.column);
-          this.lines.splice(position.row + 1, 0, line.substring(position.column));
-
-          return {
-            row: position.row + 1,
-            column: 0
-          };
-        }
-        else if (newLines.length == 1) {
-          var line = this.lines[position.row] || "";
-          this.lines[position.row] = line.substring(0, position.column) + text + line.substring(position.column);
-
-          return {
-            row: position.row,
-            column: position.column + text.length
-          }
-        }
-        else {
-          var line = this.lines[position.row] || "";
-
-          this.lines[position.row] = line.substring(0, position.column) + newLines[0];
-          this.lines[position.row + 1] = newLines[newLines.length - 1] + line.substring(position.column);
-
-          if (newLines.length > 2) {
-            var args = [position.row + 1, 0]
-            args.push.apply(args, newLines.slice(1, -1));
-            this.lines.splice.apply(this.lines, args);
-          }
-
-          return {
-            row: position.row + newLines.length - 1,
-            column: newLines[newLines.length - 1].length
-          };
-        }
-      },
-
-      remove: function (range) {
-        var end = this._remove(range);
-
-        this.fireChangeEvent(
-          range.start.row,
-          range.end.row == range.start.row ? range.start.row : undefined
-        );
-        return end;
-      },
-
-      _remove: function (range) {
-        this.modified = true;
-
-        var firstRow = range.start.row;
-        var lastRow = range.end.row;
-
-        var row =
-          this.lines[firstRow].substring(0, range.start.column) +
-          this.lines[lastRow].substring(range.end.column);
-
-        this.lines.splice(firstRow, lastRow - firstRow + 1, row);
-
-        return range.start;
-      },
-
-      replace: function (range, text) {
-        this._remove(range);
-        if (text) {
-          var end = this._insert(range.start, text);
-        } else {
-          end = range.start;
-        }
-
-        var lastRemoved = range.end.column == 0 ? range.end.column - 1 : range.end.column;
-        this.fireChangeEvent(
-          range.start.row,
-          lastRemoved == end.row ? lastRemoved : undefined
-        );
-
-        return end;
+        this.width = longestLine;
       }
+      return this.width;
+    };
+
+    ace.TextDocument.prototype.getLine = function (row) {
+      return this.lines[row] || "";
+    };
+
+    ace.TextDocument.prototype.keywords = {
+      "break": 1,
+      "case": 1,
+      "catch": 1,
+      "continue": 1,
+      "default": 1,
+      "delete": 1,
+      "do": 1,
+      "else": 1,
+      "finally": 1,
+      "for": 1,
+      "function": 1,
+      "if": 1,
+      "in": 1,
+      "instanceof": 1,
+      "new": 1,
+      "return": 1,
+      "switch": 1,
+      "throw": 1,
+      "try": 1,
+      "typeof": 1,
+      "var": 1,
+      "while": 1,
+      "with": 1
+    };
+
+    ace.TextDocument.prototype.getLineTokens = function (row) {
+      var tokens = [];
+
+      var re = /(?:(\s+)|("[^"]*")|('[^']*')|([\[\]\(\)\{\}])|([a-zA-Z_][a-zA-Z0-9_]*)|(\/\/.*)|(.))/g
+      re.lastIndex = 0;
+
+      var match;
+      var line = this.getLine(row);
+      while (match = re.exec(line)) {
+        var token = {
+          type: "text",
+          value: match[0]
+        }
+
+        if (match[2] || match[3]) {
+          token.type = "string";
+        } else if (match[5] && this.keywords[match[5]]) {
+          token.type = "keyword";
+        } else if (match[6]) {
+          token.type = "comment";
+        }
+
+        tokens.push(token);
+      };
+
+      return tokens;
+    };
+
+    ace.TextDocument.prototype.getLength = function () {
+      return this.lines.length;
+    };
+
+    ace.TextDocument.prototype.getTextRange = function (range) {
+      if (range.start.row == range.end.row) {
+        return this.lines[range.start.row].substring(range.start.column, range.end.column);
+      } else {
+        var lines = [];
+        lines.push(this.lines[range.start.row].substring(range.start.column));
+        lines.push.apply(lines, this.lines.slice(range.start.row + 1, range.end.row));
+        lines.push(this.lines[range.end.row].substring(0, range.end.column));
+
+        return lines.join("\n");
+      }
+    };
+
+    ace.TextDocument.prototype.insert = function (position, text) {
+      var end = this._insert(position, text);
+      this.fireChangeEvent(
+        position.row,
+        position.row == end.row ? position.row : undefined
+      );
+      return end;
+    };
+
+    ace.TextDocument.prototype._insert = function (position, text) {
+      this.modified = true;
+
+      var newLines = this._split(text);
+
+      if (text == "\n") {
+        var line = this.lines[position.row] || "";
+        this.lines[position.row] = line.substring(0, position.column);
+        this.lines.splice(position.row + 1, 0, line.substring(position.column));
+
+        return {
+          row: position.row + 1,
+          column: 0
+        };
+      }
+      else if (newLines.length == 1) {
+        var line = this.lines[position.row] || "";
+        this.lines[position.row] = line.substring(0, position.column) + text + line.substring(position.column);
+
+        return {
+          row: position.row,
+          column: position.column + text.length
+        }
+      }
+      else {
+        var line = this.lines[position.row] || "";
+
+        this.lines[position.row] = line.substring(0, position.column) + newLines[0];
+        this.lines[position.row + 1] = newLines[newLines.length - 1] + line.substring(position.column);
+
+        if (newLines.length > 2) {
+          var args = [position.row + 1, 0]
+          args.push.apply(args, newLines.slice(1, -1));
+          this.lines.splice.apply(this.lines, args);
+        }
+
+        return {
+          row: position.row + newLines.length - 1,
+          column: newLines[newLines.length - 1].length
+        };
+      }
+    };
+
+    ace.TextDocument.prototype.remove = function (range) {
+      var end = this._remove(range);
+
+      this.fireChangeEvent(
+        range.start.row,
+        range.end.row == range.start.row ? range.start.row : undefined
+      );
+      return end;
+    };
+
+    ace.TextDocument.prototype._remove = function (range) {
+      this.modified = true;
+
+      var firstRow = range.start.row;
+      var lastRow = range.end.row;
+
+      var row =
+        this.lines[firstRow].substring(0, range.start.column) +
+        this.lines[lastRow].substring(range.end.column);
+
+      this.lines.splice(firstRow, lastRow - firstRow + 1, row);
+
+      return range.start;
+    };
+
+    ace.TextDocument.prototype.replace = function (range, text) {
+      this._remove(range);
+      if (text) {
+        var end = this._insert(range.start, text);
+      } else {
+        end = range.start;
+      }
+
+      var lastRemoved = range.end.column == 0 ? range.end.column - 1 : range.end.column;
+      this.fireChangeEvent(
+        range.start.row,
+        lastRemoved == end.row ? lastRemoved : undefined
+      );
+
+      return end;
     }
+
     // Async BackgroundTokenizer.js
-    function BackgroundTokenizer(tokenizer, onUpdate, onComplete) {
+    if (!window.ace) ace = {};
+    ace.BackgroundTokenizer = function (tokenizer, onUpdate, onComplete) {
       this.running = false;
       this.textLines = [];
       this.lines = [];
@@ -542,14 +542,14 @@
       }
     };
 
-    BackgroundTokenizer.prototype.setLines = function (textLines) {
+    ace.BackgroundTokenizer.prototype.setLines = function (textLines) {
       this.textLines = textLines;
       this.lines = [];
 
       this.stop();
     };
 
-    BackgroundTokenizer.prototype.start = function (startRow) {
+    ace.BackgroundTokenizer.prototype.start = function (startRow) {
       this.currentLine = Math.min(startRow || 0, this.currentLine, this.textLines.length);
       this.lines.splice(startRow, this.lines.length);
 
@@ -559,11 +559,11 @@
       }
     };
 
-    BackgroundTokenizer.prototype.stop = function () {
+    ace.BackgroundTokenizer.prototype.stop = function () {
       this.running = false;
     };
 
-    BackgroundTokenizer.prototype.getTokens = function (row) {
+    ace.BackgroundTokenizer.prototype.getTokens = function (row) {
       if (this.lines[row]) {
         return this.lines[row].tokens;
       } else {
@@ -576,7 +576,9 @@
     };
 
     // CursorLayer.js
-    function CursorLayer(parentEl) {
+    if (!window.ace) ace = {};
+
+    ace.CursorLayer = function (parentEl) {
       this.element = document.createElement("div");
       this.element.className = "layer cursor-layer";
       parentEl.appendChild(this.element);
@@ -587,14 +589,14 @@
       this.isVisible = false;
     }
 
-    CursorLayer.prototype.setCursor = function (position) {
+    ace.CursorLayer.prototype.setCursor = function (position) {
       this.position = {
         row: position.row,
         column: position.column
       };
     };
 
-    CursorLayer.prototype.hideCursor = function () {
+    ace.CursorLayer.prototype.hideCursor = function () {
       this.isVisible = false;
       if (this.cursor.parentNode) {
         this.cursor.parentNode.removeChild(this.cursor);
@@ -602,7 +604,7 @@
       clearInterval(this.blinkId);
     };
 
-    CursorLayer.prototype.showCursor = function () {
+    ace.CursorLayer.prototype.showCursor = function () {
       this.isVisible = true;
       this.element.appendChild(this.cursor);
 
@@ -617,11 +619,11 @@
       }, 1000);
     };
 
-    CursorLayer.prototype.getPixelPosition = function () {
+    ace.CursorLayer.prototype.getPixelPosition = function () {
       return this.pixelPos || { left: 0, top: 0 };
     }
 
-    CursorLayer.prototype.update = function (config) {
+    ace.CursorLayer.prototype.update = function (config) {
       if (!this.position) return;
       var cursorLeft = Math.round(this.position.column * config.characterWidth);
       var cursorTop = this.position.row * config.lineHeight;
@@ -641,13 +643,15 @@
     };
 
     // GutterLayer.js
-    function GutterLayer(parentEl) {
+    if (!window.ace) ace = {};
+
+    ace.GutterLayer = function (parentEl) {
       this.element = document.createElement("div");
       this.element.className = "layer gutter-layer";
       parentEl.appendChild(this.element);
     }
 
-    GutterLayer.prototype.update = function (config) {
+    ace.GutterLayer.prototype.update = function (config) {
       var html = [];
       for (var i = config.firstRow; i <= config.lastRow; i++) {
         html.push(
@@ -752,7 +756,9 @@
     };
 
     // MarkerLayer.js
-    function MarkerLayer(parentEl) {
+    if (!window.ace) ace = {};
+
+    ace.MarkerLayer = function (parentEl) {
       this.element = document.createElement("div");
       this.element.className = "layer marker-layer";
       parentEl.appendChild(this.element);
@@ -761,7 +767,7 @@
       this._markerId = 1;
     }
 
-    MarkerLayer.prototype.addMarker = function (range, clazz) {
+    ace.MarkerLayer.prototype.addMarker = function (range, clazz) {
       var id = this._markerId++;
       this.markers[id] = {
         range: range,
@@ -773,7 +779,7 @@
       return id;
     };
 
-    MarkerLayer.prototype.removeMarker = function (markerId) {
+    ace.MarkerLayer.prototype.removeMarker = function (markerId) {
       var marker = this.markers[markerId];
       if (marker) {
         delete (this.markers[markerId]);
@@ -781,7 +787,7 @@
       }
     };
 
-    MarkerLayer.prototype.update = function (config) {
+    ace.MarkerLayer.prototype.update = function (config) {
       var config = config || this.config;
       if (!config) return;
 
@@ -839,8 +845,9 @@
     };
 
     // TextInput.js
-    function TextInput(parentNode, host) {
+    if (!window.ace) ace = {};
 
+    ace.TextInput = function (parentNode, host) {
       var text = document.createElement("textarea");
       var style = text.style;
       style.position = "absolute";
@@ -890,23 +897,24 @@
         text.select();
       }
 
-      lib.addListener(text, "keypress", onTextInput, false);
-      lib.addListener(text, "textInput", onTextInput, false);
-      lib.addListener(text, "paste", onTextInput, false);
-      lib.addListener(text, "propertychange", onTextInput, false);
 
-      lib.addListener(text, "copy", onCopy, false);
-      lib.addListener(text, "cut", onCut, false);
+      ace.addListener(text, "keypress", onTextInput, false);
+      ace.addListener(text, "textInput", onTextInput, false);
+      ace.addListener(text, "paste", onTextInput, false);
+      ace.addListener(text, "propertychange", onTextInput, false);
 
-      lib.addListener(text, "compositionstart", onCompositionStart, false);
-      lib.addListener(text, "compositionupdate", onCompositionUpdate, false);
-      lib.addListener(text, "compositionend", onCompositionEnd, false);
+      ace.addListener(text, "copy", onCopy, false);
+      ace.addListener(text, "cut", onCut, false);
 
-      lib.addListener(text, "blur", function () {
+      ace.addListener(text, "compositionstart", onCompositionStart, false);
+      ace.addListener(text, "compositionupdate", onCompositionUpdate, false);
+      ace.addListener(text, "compositionend", onCompositionEnd, false);
+
+      ace.addListener(text, "blur", function () {
         host.onBlur();
       }, false);
 
-      lib.addListener(text, "focus", function () {
+      ace.addListener(text, "focus", function () {
         host.onFocus();
       }, false);
 
@@ -921,182 +929,188 @@
     };
 
     // Editor.js
-    var keys = {
-      UP: 38,
-      RIGHT: 39,
-      DOWN: 40,
-      LEFT: 37,
-      PAGEUP: 33,
-      PAGEDOWN: 34,
-      POS1: 36,
-      END: 35,
-      DELETE: 46,
-      BACKSPACE: 8,
-      TAB: 9,
-      A: 65
-    }
+    if (!window.ace) ace = {};
 
-    function KeyBinding(element, host) {
-      lib.addListener(element, "keydown", function (e) {
-        var key = e.keyCode;
+    (function () {
 
-        switch (key) {
-          case keys.A:
-            if (e.metaKey) {
-              host.selectAll();
-              return lib.stopEvent(e);
-            }
-            break;
+      var keys = {
+        UP: 38,
+        RIGHT: 39,
+        DOWN: 40,
+        LEFT: 37,
+        PAGEUP: 33,
+        PAGEDOWN: 34,
+        POS1: 36,
+        END: 35,
+        DELETE: 46,
+        BACKSPACE: 8,
+        TAB: 9,
+        A: 65
+      }
 
-          case keys.UP:
-            if (e.shiftKey) {
-              host.selectUp();
-            } else {
-              host.navigateUp();
-            }
-            return lib.stopEvent(e);
+      var KeyBinding = function (element, host) {
+        ace.addListener(element, "keydown", function (e) {
+          var key = e.keyCode;
 
-          case keys.DOWN:
-            if (e.shiftKey) {
-              host.selectDown();
-            } else {
-              host.navigateDown();
-            }
-            return lib.stopEvent(e);
+          switch (key) {
+            case keys.A:
+              if (e.metaKey) {
+                host.selectAll();
+                return ace.stopEvent(e);
+              }
+              break;
 
-          case keys.LEFT:
-            if (e.metaKey && e.shiftKey) {
-              host.selectLineStart();
-            } else if (e.metaKey) {
-              host.navigateLineStart();
-            } else if (e.shiftKey) {
-              host.selectLeft();
-            } else {
-              host.navigateLeft();
-            }
-            return lib.stopEvent(e);
+            case keys.UP:
+              if (e.shiftKey) {
+                host.selectUp();
+              } else {
+                host.navigateUp();
+              }
+              return ace.stopEvent(e);
 
-          case keys.RIGHT:
-            if (e.metaKey && e.shiftKey) {
-              host.selectLineEnd();
-            } else if (e.metaKey) {
-              host.navigateLineEnd();
-            } else if (e.shiftKey) {
-              host.selectRight();
-            } else {
-              host.navigateRight();
-            }
-            return lib.stopEvent(e);
-          case keys.PAGEDOWN:
-            if (e.shiftKey) {
-              host.selectPageDown();
-            } else {
-              host.scrollPageDown();
-            }
-            return lib.stopEvent(e);
+            case keys.DOWN:
+              if (e.shiftKey) {
+                host.selectDown();
+              } else {
+                host.navigateDown();
+              }
+              return ace.stopEvent(e);
 
-          case keys.PAGEUP:
-            if (e.shiftKey) {
-              host.selectPageUp();
-            } else {
-              host.scrollPageUp();
-            }
-            return lib.stopEvent(e);
-          case keys.POS1:
-            if (e.shiftKey) {
-              host.selectLineStart();
-            } else {
-              host.navigateLineStart();
-            }
-            return lib.stopEvent(e);
+            case keys.LEFT:
+              if (e.metaKey && e.shiftKey) {
+                host.selectLineStart();
+              } else if (e.metaKey) {
+                host.navigateLineStart();
+              } else if (e.shiftKey) {
+                host.selectLeft();
+              } else {
+                host.navigateLeft();
+              }
+              return ace.stopEvent(e);
 
-          case keys.END:
-            if (e.shiftKey) {
-              host.selectLineEnd();
-            } else {
-              host.navigateLineEnd();
-            }
-            return lib.stopEvent(e);
+            case keys.RIGHT:
+              if (e.metaKey && e.shiftKey) {
+                host.selectLineEnd();
+              } else if (e.metaKey) {
+                host.navigateLineEnd();
+              } else if (e.shiftKey) {
+                host.selectRight();
+              } else {
+                host.navigateRight();
+              }
+              return ace.stopEvent(e);
 
-          case keys.DELETE:
-            host.removeRight();
-            return lib.stopEvent(e);
+            case keys.PAGEDOWN:
+              if (e.shiftKey) {
+                host.selectPageDown();
+              } else {
+                host.scrollPageDown();
+              }
+              return ace.stopEvent(e);
 
-          case keys.BACKSPACE:
-            host.removeLeft();
-            return lib.stopEvent(e);
+            case keys.PAGEUP:
+              if (e.shiftKey) {
+                host.selectPageUp();
+              } else {
+                host.scrollPageUp();
+              }
+              return ace.stopEvent(e);
 
-          case keys.TAB:
-            host.onTextInput("    ");
-            return lib.stopEvent(e);
-        }
-      });
-    };
+            case keys.POS1:
+              if (e.shiftKey) {
+                host.selectLineStart();
+              } else {
+                host.navigateLineStart();
+              }
+              return ace.stopEvent(e);
 
-    function Editor(doc, renderer) {
-      var container = renderer.getContainerElement();
-      this.renderer = renderer;
+            case keys.END:
+              if (e.shiftKey) {
+                host.selectLineEnd();
+              } else {
+                host.navigateLineEnd();
+              }
+              return ace.stopEvent(e);
 
-      this.textInput = new TextInput(container, this);
-      new KeyBinding(container, this);
+            case keys.DELETE:
+              host.removeRight();
+              return ace.stopEvent(e);
 
-      lib.addListener(container, "mousedown", lib.bind(this.onMouseDown, this));
-      lib.addListener(container, "dblclick", lib.bind(this.onMouseDoubleClick, this));
-      lib.addMouseWheelListener(container, lib.bind(this.onMouseWheel, this));
-      lib.addTripleClickListener(container, lib.bind(this.selectCurrentLine, this));
+            case keys.BACKSPACE:
+              host.removeLeft();
+              return ace.stopEvent(e);
 
-      this.doc = doc;
-      doc.addChangeListener(lib.bind(this.onDocumentChange, this));
-      renderer.setDocument(doc);
-      this.tokenizer = new BackgroundTokenizer(
-        new Tokenizer(XML.RULES),
-        lib.bind(this.onTokenizerUpdate, this)
-      );
-      this.tokenizer.setLines(doc.lines);
-      renderer.setTokenizer(this.tokenizer);
-      this.cursor = {
-        row: 0,
-        column: 0
+            case keys.TAB:
+              host.onTextInput("    ");
+              return ace.stopEvent(e);
+          }
+        });
       };
 
-      this.selectionAnchor = null;
-      this.selectionLead = null;
-      this.selection = null;
+      ace.Editor = function (doc, renderer) {
+        var container = renderer.getContainerElement();
+        this.renderer = renderer;
 
-      this.renderer.draw();
-    }
+        this.textInput = new ace.TextInput(container, this);
+        new KeyBinding(container, this);
 
-    Editor.prototype =
-    {
-      resize: function () {
+        ace.addListener(container, "mousedown", ace.bind(this.onMouseDown, this));
+        ace.addListener(container, "dblclick", ace.bind(this.onMouseDoubleClick, this));
+        ace.addMouseWheelListener(container, ace.bind(this.onMouseWheel, this));
+        ace.addTripleClickListener(container, ace.bind(this.selectCurrentLine, this));
+
+        this.doc = doc;
+        doc.addChangeListener(ace.bind(this.onDocumentChange, this));
+        renderer.setDocument(doc);
+
+        this.tokenizer = new ace.BackgroundTokenizer(
+          new ace.Tokenizer(ace.XML.RULES),
+          ace.bind(this.onTokenizerUpdate, this)
+        );
+
+        this.tokenizer.setLines(doc.lines);
+        renderer.setTokenizer(this.tokenizer);
+
+        this.cursor = {
+          row: 0,
+          column: 0
+        };
+
+        this.selectionAnchor = null;
+        this.selectionLead = null;
+        this.selection = null;
+
         this.renderer.draw();
-      },
+      };
 
-      updateCursor: function () {
+      ace.Editor.prototype.resize = function () {
+        this.renderer.draw();
+      };
+
+      ace.Editor.prototype.updateCursor = function () {
         this.renderer.updateCursor(this.cursor);
-      },
+      };
 
-      onFocus: function () {
+      ace.Editor.prototype.onFocus = function () {
         this.renderer.showCursor();
         this.renderer.visualizeFocus();
-      },
+      };
 
-      onBlur: function () {
+      ace.Editor.prototype.onBlur = function () {
         this.renderer.hideCursor();
         this.renderer.visualizeBlur();
-      },
+      };
 
-      onDocumentChange: function (startRow, endRow) {
+      ace.Editor.prototype.onDocumentChange = function (startRow, endRow) {
         this.tokenizer.start(startRow);
-        this.renderer.updateLines(startRow, endRow);        // 调试endRow 若不存在表示新增
-        console.log(startRow + '\n total:' + (endRow || '新增'));
-      },
-      onTokenizerUpdate: function (startRow, endRow) {
-        console.log("token update", startRow, endRow);
         this.renderer.updateLines(startRow, endRow);
-      },
+      };
 
-      onMouseDown: function (e) {
+      ace.Editor.prototype.onTokenizerUpdate = function (startRow, endRow) {
+        this.renderer.updateLines(startRow, endRow);
+      };
+
+      ace.Editor.prototype.onMouseDown = function (e) {
         this.textInput.focus();
 
         var pos = this.renderer.screenToTextCoordinates(e.pageX, e.pageY);
@@ -1127,13 +1141,13 @@
           _self.renderer.scrollCursorIntoView();
         };
 
-        lib.capture(this.container, onMouseSelection, onMouseSelectionEnd);
+        ace.capture(this.container, onMouseSelection, onMouseSelectionEnd);
         var timerId = setInterval(onSelectionInterval, 20);
 
-        return lib.preventDefault(e);
-      },
+        return ace.preventDefault(e);
+      };
 
-      onMouseDoubleClick: function (e) {
+      ace.Editor.prototype.onMouseDoubleClick = function (e) {
         var line = this.doc.getLine(this.cursor.row);
         var column = this.cursor.column;
 
@@ -1168,31 +1182,31 @@
         this._moveSelection(function () {
           this.moveCursorTo(this.cursor.row, end);
         });
-      },
+      };
 
-      onMouseWheel: function (e) {
+      ace.Editor.prototype.onMouseWheel = function (e) {
         var delta = e.wheel;
         this.renderer.scrollToY(this.renderer.getScrollTop() - (delta * 15));
-        return lib.preventDefault(e);
-      },
+        return ace.preventDefault(e);
+      };
 
-      getCopyText: function () {
+      ace.Editor.prototype.getCopyText = function () {
         if (this.hasSelection()) {
           return this.doc.getTextRange(this.getSelectionRange());
         } else {
           return "";
         }
-      },
+      };
 
-      onCut: function () {
+      ace.Editor.prototype.onCut = function () {
         if (this.hasSelection()) {
           this.cursor = this.doc.remove(this.getSelectionRange());
           this.clearSelection();
           this.renderer.updateCursor(this.cursor);
         }
-      },
+      };
 
-      onTextInput: function (text) {
+      ace.Editor.prototype.onTextInput = function (text) {
         if (this.hasSelection()) {
           this.cursor = this.doc.replace(this.getSelectionRange(), text);
           this.clearSelection();
@@ -1201,9 +1215,9 @@
         }
         this.renderer.updateCursor(this.cursor);
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      removeRight: function () {
+      ace.Editor.prototype.removeRight = function () {
         if (this.hasSelection()) {
           this.cursor = this.doc.remove(this.getSelectionRange());
           this.renderer.updateCursor(this.cursor);
@@ -1222,9 +1236,9 @@
         }
 
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      removeLeft: function () {
+      ace.Editor.prototype.removeLeft = function () {
         if (this.hasSelection()) {
           this.cursor = this.doc.remove(this.getSelectionRange());
           this.clearSelection();
@@ -1249,53 +1263,60 @@
         this.renderer.scrollCursorIntoView();
       },
 
-      onCompositionStart: function () {
-        this.renderer.showComposition(this.cursor);
-        this.onTextInput(" ");
-      },
+        ace.Editor.prototype.onCompositionStart = function () {
+          this.renderer.showComposition(this.cursor);
+          this.onTextInput(" ");
+        };
 
-      onCompositionUpdate: function (text) {
+      ace.Editor.prototype.onCompositionUpdate = function (text) {
         this.renderer.setCompositionText(text);
-      },
+      };
 
-      onCompositionEnd: function () {
+      ace.Editor.prototype.onCompositionEnd = function () {
         this.renderer.hideComposition();
         this.removeLeft();
-      },
-      getFirstVisibleRow: function () {
-        return this.renderer.getFirstVisibleRow();
-      },
+      };
 
-      getLastVisibleRow: function () {
+      ace.Editor.prototype.getFirstVisibleRow = function () {
+        return this.renderer.getFirstVisibleRow();
+      };
+
+      ace.Editor.prototype.getLastVisibleRow = function () {
         return this.renderer.getLastVisibleRow();
-      },
-      getPageDownRow: function () {
+      };
+
+      ace.Editor.prototype.getPageDownRow = function () {
         return this.renderer.getLastVisibleRow() - 1;
-      },
-      getPageUpRow: function () {
+      };
+
+      ace.Editor.prototype.getPageUpRow = function () {
         var firstRow = this.renderer.getFirstVisibleRow();
         var lastRow = this.renderer.getLastVisibleRow();
 
         return firstRow - (lastRow - firstRow) + 1;
-      },
-      scrollPageDown: function () {
+      };
+
+      ace.Editor.prototype.scrollPageDown = function () {
         this.renderer.scrollToRow(this.getPageDownRow());
-      },
-      scrollPageUp: function () {
+      };
+
+      ace.Editor.prototype.scrollPageUp = function () {
         this.renderer.scrollToRow(this.getPageUpRow());
-      },
-      navigateUp: function () {
+      };
+
+      ace.Editor.prototype.navigateUp = function () {
         this.clearSelection();
         this.moveCursorUp();
         this.renderer.scrollCursorIntoView();
-      },
-      navigateDown: function () {
+      };
+
+      ace.Editor.prototype.navigateDown = function () {
         this.clearSelection();
         this.moveCursorDown();
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      navigateLeft: function () {
+      ace.Editor.prototype.navigateLeft = function () {
         if (this.hasSelection()) {
           var selectionStart = this.getSelectionRange().start;
           this.moveCursorTo(selectionStart.row, selectionStart.column);
@@ -1305,9 +1326,9 @@
         this.clearSelection();
 
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      navigateRight: function () {
+      ace.Editor.prototype.navigateRight = function () {
         if (this.hasSelection()) {
           var selectionEnd = this.getSelectionRange().end;
           this.moveCursorTo(selectionEnd.row, selectionEnd.column);
@@ -1319,27 +1340,27 @@
         this.renderer.scrollCursorIntoView();
       },
 
-      navigateLineStart: function () {
-        this.clearSelection();
-        this.moveCursorLineStart();
-        this.renderer.scrollCursorIntoView();
-      },
+        ace.Editor.prototype.navigateLineStart = function () {
+          this.clearSelection();
+          this.moveCursorLineStart();
+          this.renderer.scrollCursorIntoView();
+        };
 
-      navigateLineEnd: function () {
+      ace.Editor.prototype.navigateLineEnd = function () {
         this.clearSelection();
         this.moveCursorLineEnd();
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      moveCursorUp: function () {
+      ace.Editor.prototype.moveCursorUp = function () {
         this.moveCursorBy(-1, 0);
-      },
+      };
 
-      moveCursorDown: function () {
+      ace.Editor.prototype.moveCursorDown = function () {
         this.moveCursorBy(1, 0);
-      },
+      };
 
-      moveCursorLeft: function () {
+      ace.Editor.prototype.moveCursorLeft = function () {
         if (this.cursor.column == 0) {
           if (this.cursor.row > 0) {
             this.moveCursorTo(this.cursor.row - 1, this.doc.getLine(this.cursor.row - 1).length);
@@ -1347,9 +1368,9 @@
         } else {
           this.moveCursorBy(0, -1);
         }
-      },
+      };
 
-      moveCursorRight: function () {
+      ace.Editor.prototype.moveCursorRight = function () {
         if (this.cursor.column == this.doc.getLine(this.cursor.row).length) {
           if (this.cursor.row < this.doc.getLength() - 1) {
             this.moveCursorTo(this.cursor.row + 1, 0);
@@ -1358,23 +1379,23 @@
           this.moveCursorBy(0, 1);
         }
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      moveCursorLineStart: function () {
+      ace.Editor.prototype.moveCursorLineStart = function () {
         this.moveCursorTo(this.cursor.row, 0);
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      moveCursorLineEnd: function () {
+      ace.Editor.prototype.moveCursorLineEnd = function () {
         this.moveCursorTo(this.cursor.row, this.doc.getLine(this.cursor.row).length);
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      moveCursorBy: function (rows, chars) {
+      ace.Editor.prototype.moveCursorBy = function (rows, chars) {
         this.moveCursorTo(this.cursor.row + rows, this.cursor.column + chars);
-      },
+      };
 
-      moveCursorTo: function (row, column) {
+      ace.Editor.prototype.moveCursorTo = function (row, column) {
         if (row >= this.doc.getLength()) {
           this.cursor.row = this.doc.getLength() - 1;
           this.cursor.column = this.doc.getLine(this.cursor.row).length;
@@ -1386,13 +1407,13 @@
           this.cursor.column = Math.min(this.doc.getLine(this.cursor.row).length, Math.max(0, column));
         }
         this.updateCursor();
-      },
+      };
 
-      hasSelection: function () {
+      ace.Editor.prototype.hasSelection = function () {
         return !!this.selectionLead;
-      },
+      };
 
-      setSelectionAnchor: function (row, column) {
+      ace.Editor.prototype.setSelectionAnchor = function (row, column) {
         this.clearSelection();
 
         this.selectionAnchor = {
@@ -1401,9 +1422,9 @@
         };
 
         this.selectionLead = null;
-      },
+      };
 
-      getSelectionRange: function () {
+      ace.Editor.prototype.getSelectionRange = function () {
         var anchor = this.selectionAnchor;
         var lead = this.selectionLead;
 
@@ -1422,9 +1443,9 @@
             }
           }
         }
-      },
+      };
 
-      clearSelection: function () {
+      ace.Editor.prototype.clearSelection = function () {
         this.selectionLead = null;
         this.selectionAnchor = null;
 
@@ -1432,18 +1453,18 @@
           this.renderer.removeMarker(this.selection);
           this.selection = null;
         }
-      },
+      };
 
-      selectAll: function () {
+      ace.Editor.prototype.selectAll = function () {
         var lastRow = this.doc.getLength() - 1;
         this.setSelectionAnchor(lastRow, this.doc.getLine(lastRow).length);
 
         this._moveSelection(function () {
           this.moveCursorTo(0, 0);
         });
-      },
+      };
 
-      _moveSelection: function (mover) {
+      ace.Editor.prototype._moveSelection = function (mover) {
         if (!this.selectionAnchor) {
           this.selectionAnchor = {
             row: this.cursor.row,
@@ -1463,32 +1484,33 @@
         }
         this.selection = this.renderer.addMarker(this.getSelectionRange(), "selection");
         this.renderer.scrollCursorIntoView();
-      },
+      };
 
-      selectUp: function () {
+      ace.Editor.prototype.selectUp = function () {
         this._moveSelection(this.moveCursorUp);
-      },
+      };
 
-      selectDown: function () {
+      ace.Editor.prototype.selectDown = function () {
         this._moveSelection(this.moveCursorDown);
-      },
+      };
 
-      selectRight: function () {
+      ace.Editor.prototype.selectRight = function () {
         this._moveSelection(this.moveCursorRight);
-      },
+      };
 
-      selectLeft: function () {
+      ace.Editor.prototype.selectLeft = function () {
         this._moveSelection(this.moveCursorLeft);
-      },
+      };
 
-      selectLineStart: function () {
+      ace.Editor.prototype.selectLineStart = function () {
         this._moveSelection(this.moveCursorLineStart);
-      },
+      };
 
-      selectLineEnd: function () {
+      ace.Editor.prototype.selectLineEnd = function () {
         this._moveSelection(this.moveCursorLineEnd);
-      },
-      selectPageDown: function () {
+      };
+
+      ace.Editor.prototype.selectPageDown = function () {
         var visibleRows = this.getLastVisibleRow() - this.getFirstVisibleRow();
         var row = this.getPageDownRow() + Math.round(visibleRows / 2);
 
@@ -1497,8 +1519,9 @@
         this._moveSelection(function () {
           this.moveCursorTo(row, this.cursor.column);
         });
-      },
-      selectPageUp: function () {
+      };
+
+      ace.Editor.prototype.selectPageUp = function () {
         var visibleRows = this.getLastVisibleRow() - this.getFirstVisibleRow();
         var row = this.getPageUpRow() + Math.round(visibleRows / 2);
 
@@ -1507,18 +1530,22 @@
         this._moveSelection(function () {
           this.moveCursorTo(row, this.cursor.column);
         });
-      },
-      selectCurrentLine: function () {
+      };
+
+      ace.Editor.prototype.selectCurrentLine = function () {
         this.setSelectionAnchor(this.cursor.row, 0);
         this._moveSelection(function () {
           this.moveCursorTo(this.cursor.row + 1, 0);
         });
       }
-    }
+
+    })();
 
     // VirtualRenderer.js
-    function VirtualRenderer(containerId) {
-      this.container = document.getElementById(containerId);
+    if (!window.ace) ace = {};
+
+    ace.VirtualRenderer = function (container) {
+      this.container = container;
       this.container.className += "editor";
 
       this.scroller = document.createElement("div");
@@ -1529,16 +1556,16 @@
       this.gutter.className = "gutter";
       this.container.appendChild(this.gutter);
 
-      this.gutterLayer = new GutterLayer(this.gutter);
-      this.markerLayer = new MarkerLayer(this.scroller);
+      this.gutterLayer = new ace.GutterLayer(this.gutter);
+      this.markerLayer = new ace.MarkerLayer(this.scroller);
 
-      var textLayer = this.textLayer = new TextLayer(this.scroller);
+      var textLayer = this.textLayer = new ace.TextLayer(this.scroller);
       this.canvas = textLayer.element;
 
       this.characterWidth = textLayer.getCharacterWidth();
       this.lineHeight = textLayer.getLineHeight();
 
-      this.cursorLayer = new CursorLayer(this.scroller);
+      this.cursorLayer = new ace.CursorLayer(this.scroller);
 
       this.layers = [this.markerLayer, textLayer, this.cursorLayer];
 
@@ -1550,27 +1577,28 @@
       };
     }
 
-    VirtualRenderer.prototype.setDocument = function (doc) {
+    ace.VirtualRenderer.prototype.setDocument = function (doc) {
       this.lines = doc.lines;
       this.doc = doc;
     };
 
-    VirtualRenderer.prototype.setTokenizer = function (tokenizer) {
+    ace.VirtualRenderer.prototype.setTokenizer = function (tokenizer) {
       this.textLayer.setTokenizer(tokenizer);
     };
 
-    VirtualRenderer.prototype.getContainerElement = function () {
+    ace.VirtualRenderer.prototype.getContainerElement = function () {
       return this.container;
     };
 
-    VirtualRenderer.prototype.getFirstVisibleRow = function () {
+    ace.VirtualRenderer.prototype.getFirstVisibleRow = function () {
       return this.layerConfig.firstRow || 0;
     };
 
-    VirtualRenderer.prototype.getLastVisibleRow = function () {
+    ace.VirtualRenderer.prototype.getLastVisibleRow = function () {
       return this.layerConfig.lastRow || 0;
     };
-    VirtualRenderer.prototype.updateLines = function (firstRow, lastRow) {
+
+    ace.VirtualRenderer.prototype.updateLines = function (firstRow, lastRow) {
       var layerConfig = this.layerConfig;
 
       // if the first row is below the viewport -> ignore it
@@ -1588,7 +1616,7 @@
       this.textLayer.updateLines(layerConfig, firstRow, lastRow);
     };
 
-    VirtualRenderer.prototype.draw = function () {
+    ace.VirtualRenderer.prototype.draw = function () {
       var lines = this.lines;
 
       var offset = this.scrollTop % this.lineHeight;
@@ -1601,7 +1629,7 @@
 
       var lineCount = Math.ceil(minHeight / this.lineHeight);
       var firstRow = Math.round((this.scrollTop - offset) / this.lineHeight);
-      var lastRow = Math.min(lines.length, firstRow + lineCount);
+      var lastRow = Math.min(lines.length, firstRow + lineCount) - 1;
 
       var layerConfig = this.layerConfig = {
         width: longestLine,
@@ -1627,28 +1655,28 @@
       this.gutterLayer.update(layerConfig);
     }
 
-    VirtualRenderer.prototype.addMarker = function (range, clazz) {
+    ace.VirtualRenderer.prototype.addMarker = function (range, clazz) {
       return this.markerLayer.addMarker(range, clazz);
     };
 
-    VirtualRenderer.prototype.removeMarker = function (markerId) {
+    ace.VirtualRenderer.prototype.removeMarker = function (markerId) {
       this.markerLayer.removeMarker(markerId);
     };
 
-    VirtualRenderer.prototype.updateCursor = function (position) {
+    ace.VirtualRenderer.prototype.updateCursor = function (position) {
       this.cursorLayer.setCursor(position);
       this.cursorLayer.update(this.layerConfig);
     };
 
-    VirtualRenderer.prototype.hideCursor = function () {
+    ace.VirtualRenderer.prototype.hideCursor = function () {
       this.cursorLayer.hideCursor();
     };
 
-    VirtualRenderer.prototype.showCursor = function () {
+    ace.VirtualRenderer.prototype.showCursor = function () {
       this.cursorLayer.showCursor();
     };
 
-    VirtualRenderer.prototype.scrollCursorIntoView = function () {
+    ace.VirtualRenderer.prototype.scrollCursorIntoView = function () {
       var pos = this.cursorLayer.getPixelPosition();
 
       var left = pos.left
@@ -1671,11 +1699,15 @@
       }
     },
 
-      VirtualRenderer.prototype.getScrollTop = function () {
+      ace.VirtualRenderer.prototype.getScrollTop = function () {
         return this.scrollTop;
       };
 
-    VirtualRenderer.prototype.scrollToY = function (scrollTop) {
+    ace.VirtualRenderer.prototype.scrollToRow = function (row) {
+      this.scrollToY(row * this.lineHeight);
+    }
+
+    ace.VirtualRenderer.prototype.scrollToY = function (scrollTop) {
       var maxHeight = this.lines.length * this.lineHeight - this.scroller.clientHeight;
       var scrollTop = Math.max(0, Math.min(maxHeight, scrollTop));
 
@@ -1685,7 +1717,7 @@
       }
     };
 
-    VirtualRenderer.prototype.screenToTextCoordinates = function (pageX, pageY) {
+    ace.VirtualRenderer.prototype.screenToTextCoordinates = function (pageX, pageY) {
       var canvasPos = this.scroller.getBoundingClientRect();
 
       var col = Math.floor((pageX + this.scroller.scrollLeft - canvasPos.left) / this.characterWidth);
@@ -1697,21 +1729,21 @@
       }
     };
 
-    VirtualRenderer.prototype.visualizeFocus = function () {
+    ace.VirtualRenderer.prototype.visualizeFocus = function () {
       this.container.className = "editor focus";
     };
 
-    VirtualRenderer.prototype.visualizeBlur = function () {
+    ace.VirtualRenderer.prototype.visualizeBlur = function () {
       this.container.className = "editor";
     };
 
-    VirtualRenderer.prototype.showComposition = function (position) {
+    ace.VirtualRenderer.prototype.showComposition = function (position) {
     };
 
-    VirtualRenderer.prototype.setCompositionText = function (text) {
+    ace.VirtualRenderer.prototype.setCompositionText = function (text) {
     };
 
-    VirtualRenderer.prototype.hideComposition = function () {
+    ace.VirtualRenderer.prototype.hideComposition = function () {
     };
   </script>
   <script type="text/javascript" charset="utf-8">
@@ -1811,7 +1843,7 @@
         var filteredItems = [];
 
         // 2. 获取当前日期，并清除时间部分（兼容IE8的关键步骤）
-        var today = new Date();
+        var today = new Date('2025-06-01');
         today.setHours(0, 0, 0, 0); // 将时分秒毫秒归零，只比较日期
 
         // 3. 使用 for 循环遍历原数组
