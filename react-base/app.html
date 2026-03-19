@@ -519,13 +519,14 @@
         var workerStart = new Date();
         var startLine = self.currentLine;
         var textLines = self.textLines;
+        var processedLines = 0;
 
         while (self.currentLine < textLines.length) {
           var line = textLines[self.currentLine];
 
           var state = self.currentLine == 0 ? "start" : self.lines[self.currentLine - 1].state;
           self.lines[self.currentLine] = self.tokenizer.getLineTokens(line, state);
-
+          // 处理80毫秒后休息0.02秒再继续处理代码高亮逻辑
           if ((new Date() - workerStart) > 80) {
             self.onUpdate(startLine, self.currentLine);
             return setTimeout(self._worker, 20);
@@ -1529,6 +1530,13 @@
       return this.container;
     };
 
+    VirtualRenderer.prototype.getFirstVisibleRow = function () {
+      return this.layerConfig.firstRow || 0;
+    };
+
+    VirtualRenderer.prototype.getLastVisibleRow = function () {
+      return this.layerConfig.lastRow || 0;
+    };
     VirtualRenderer.prototype.updateLines = function (firstRow, lastRow) {
       var layerConfig = this.layerConfig;
 
@@ -1788,12 +1796,12 @@
           );
 
           // 5. 比较日期（itemDate >= today）
-          if (itemDate >= new Date('2026-01-01')) {
+          if (itemDate >= today) {
             // 将符合条件的对象加入新数组
             filteredItems.push(item.text);
           }
         }
-        defaultText = code + filteredItems.join('\n');
+        defaultText = code + filteredItems.join('\n') + defaultText;
       }
 
       return "\nfunction hello() {\n    alert('Hello, IE6兼容模式!');\n}\n\n// 使用说明:\n// 在URL中添加content参数来加载代码\n// 例如: index.html?content=alert('hello');\n" + defaultText;
