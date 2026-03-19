@@ -5,7 +5,9 @@
 </style>
 
 <template>
-  <h2 class="red">{{msg}}</h2>
+  <div class="a_vue">
+    <h2 class="red">{{msg}}</h2>
+  </div>
 </template>
 
 <script>
