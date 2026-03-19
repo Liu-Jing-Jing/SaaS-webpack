@@ -1606,7 +1606,7 @@
       // iOS 5.0和 Safari 5 for Leopard ~ Mojave
       return false;
     }
-    if (!isLegacyBrowser() || typeof Object.defineProperty !== 'function') {
+    if (typeof Object.defineProperty !== 'function' || isLegacyBrowser()) {
       document.write('<script src="build/index.js"><\/script>');
     } else {      
       var modesList = {
@@ -1622,8 +1622,7 @@
       window.getModes = function () {
         return modesList
       }
-      // document.write('<script src="build/build.js"><\/script>');
-      document.write('<script src="build/index.js"><\/script>');
+      document.write('<script src="build/main.js"><\/script>');
     }
   </script>
 </body>
