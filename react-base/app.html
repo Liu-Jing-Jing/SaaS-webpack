@@ -126,7 +126,11 @@
   </style>
   <script src="script/JSON/json2.js"></script>
   <script src="script/Core.js"></script>
-  <script src="script/JavaScript.js"></script>
+  <script src="script/mode/Text.js" type="text/javascript" charset="utf-8"></script>
+  <script src="script/mode/JavaScript.js" type="text/javascript" charset="utf-8"></script>
+  <script src="script/mode/JavaScriptHighlightRules.js" type="text/javascript" charset="utf-8"></script>
+  <script src="script/mode/Xml.js" type="text/javascript" charset="utf-8"></script>
+  <script src="script/mode/XmlHighlightRules.js" type="text/javascript" charset="utf-8"></script>
   <script src="script/Tokenizer.js"></script>
 </head>
 
@@ -135,7 +139,7 @@
   </div>
 
   <script type="text/javascript" charset="utf-8">
-    
+
     // TextDocument js
     ace.provide("ace.TextDocument");
     ace.TextDocument = function (text) {
@@ -1144,9 +1148,12 @@
     // Editor.js
     ace.provide("ace.Editor");
 
-    ace.Editor = function (doc, renderer) {
+    ace.Editor = function (renderer, doc, mode) {
       var container = renderer.getContainerElement();
       this.renderer = renderer;
+
+      this.setDocument(doc || new ace.TextDocument(""));
+      this.setMode(mode || new ace.mode.Text());
 
       this.textInput = new ace.TextInput(container, this);
       new ace.KeyBinding(container, this);
@@ -1159,16 +1166,6 @@
       ace.addTripleClickListener(container, ace.bind(this.selectLine,
         this));
 
-      this.doc = doc;
-      doc.addChangeListener(ace.bind(this.onDocumentChange, this));
-      renderer.setDocument(doc);
-
-      this.tokenizer = new ace.BackgroundTokenizer(new ace.Tokenizer(
-        ace.JavaScript.RULES), ace.bind(this.onTokenizerUpdate, this));
-
-      this.tokenizer.setLines(doc.lines);
-      renderer.setTokenizer(this.tokenizer);
-
       this.cursor = {
         row: 0,
         column: 0
@@ -1180,6 +1177,32 @@
 
       this.renderer.draw();
     };
+
+    ace.Editor.prototype.setDocument = function (doc) {
+      // TODO: document change is not yet supported
+      if (this.doc) {
+        throw new Error("TODO: document change is not yet supported");
+      }
+
+      this.doc = doc;
+      doc.addChangeListener(ace.bind(this.onDocumentChange, this));
+      this.renderer.setDocument(doc);
+    };
+
+    ace.Editor.prototype.setMode = function (mode) {
+      // TODO: mode change is not yet supported
+      if (this.mode) {
+        throw new Error("TODO: mode change is not yet supported");
+      }
+
+      this.mode = mode;
+
+      this.tokenizer = new ace.BackgroundTokenizer(mode.getTokenizer(), ace.bind(this.onTokenizerUpdate, this));
+
+      this.tokenizer.setLines(this.doc.lines);
+      this.renderer.setTokenizer(this.tokenizer);
+    };
+
 
     ace.Editor.prototype.resize = function () {
       this.renderer.scrollToY(this.renderer.getScrollTop());
@@ -2092,6 +2115,13 @@
       if (content !== null) {
         return decodeURIComponent(content);
       }
+      
+      var queryMode = getQueryParam("mode");
+      var modes = {
+        text: new ace.mode.Text(),
+        xml: new ace.mode.Xml(),
+        javascript: new ace.mode.JavaScript()
+      };
 
       // 尝试从content参数获取（不同的编码方式）
       content = getQueryParam("content");
@@ -2149,7 +2179,7 @@
         var filteredItems = [];
 
         // 2. 获取当前日期，并清除时间部分（兼容IE8的关键步骤）
-        var today = new Date();
+        var today = new Date('2025-12-31');
         today.setHours(0, 0, 0, 0); // 将时分秒毫秒归零，只比较日期
 
         // 3. 使用 for 循环遍历原数组
@@ -2183,7 +2213,7 @@
     // 文档数据
     var doc = new ace.TextDocument(getEditorContentFromURL());
     // 显示文本的区域
-    var editor = new ace.Editor(doc, new ace.VirtualRenderer(container));
+    var editor = new ace.Editor(new ace.VirtualRenderer(container), doc, new ace.mode.JavaScript());
     // 让编辑器全屏
     window.onresize = function () {
       console && console.log("resize");
