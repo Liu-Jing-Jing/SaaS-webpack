@@ -129,9 +129,8 @@
   <script src="script/mode/Text.js" type="text/javascript" charset="utf-8"></script>
   <script src="script/mode/JavaScript.js" type="text/javascript" charset="utf-8"></script>
   <script src="script/mode/JavaScriptHighlightRules.js" type="text/javascript" charset="utf-8"></script>
-  <script src="script/mode/Xml.js" type="text/javascript" charset="utf-8"></script>
+  <script src="script/mode/XML.js" type="text/javascript" charset="utf-8"></script>
   <script src="script/mode/XmlHighlightRules.js" type="text/javascript" charset="utf-8"></script>
-  <script src="script/Tokenizer.js"></script>
 </head>
 
 <body>
@@ -441,6 +440,82 @@
       this.fireChangeEvent(range.start.row, range.end.row);
       return outdentLength;
     };
+
+    // Tokenizer.js
+    ace.provide("ace.Tokenizer");
+
+    ace.Tokenizer = function (rules) {
+      this.rules = rules;
+
+      this.regExps = {};
+      for (var key in this.rules) {
+        var state = this.rules[key];
+        var ruleRegExps = [];
+
+        for (var i = 0; i < state.length; i++) {
+          ruleRegExps.push(state[i].regex);
+        }
+        ;
+
+        this.regExps[key] = new RegExp("(?:(" + ruleRegExps.join(")|(")
+          + ")|(.))", "g");
+      }
+    };
+
+    ace.Tokenizer.prototype.getLineTokens = function (line, startState) {
+      var currentState = startState;
+      var state = this.rules[currentState];
+      var re = this.regExps[currentState];
+      re.lastIndex = 0;
+
+      var match, tokens = [];
+
+      var lastIndex = 0;
+
+      while (match = re.exec(line)) {
+        var token = {
+          type: "text",
+          value: match[0]
+        };
+
+        if (re.lastIndex == lastIndex) { throw new Error("tokenizer error"); }
+        lastIndex = re.lastIndex;
+
+        // console.log(match);
+
+        for (var i = 0; i < state.length; i++) {
+          if (match[i + 1]) {
+            if (typeof state[i].token == "function") {
+              token.type = state[i].token(match[0]);
+            }
+            else {
+              token.type = state[i].token;
+            }
+
+            if (state[i].next && state[i].next !== currentState) {
+              currentState = state[i].next;
+              var state = this.rules[currentState];
+              var lastIndex = re.lastIndex;
+
+              var re = this.regExps[currentState];
+              re.lastIndex = lastIndex;
+            }
+            break;
+          }
+        }
+        ;
+
+        tokens.push(token);
+      }
+      ;
+
+      // console.log(tokens, currentState)
+
+      return {
+        tokens: tokens,
+        state: currentState
+      };
+    };
     // Async BackgroundTokenizer.js
     ace.provide("ace.BackgroundTokenizer");
 
@@ -489,6 +564,13 @@
         self.onUpdate(startLine, textLines.length - 1);
         self.onComplete();
       };
+    };
+    
+    ace.BackgroundTokenizer.prototype.setTokenizer = function (tokenizer) {
+      this.tokenizer = tokenizer;
+      this.lines = [];
+
+      this.start(0);
     };
 
     ace.BackgroundTokenizer.prototype.setLines = function (textLines) {
@@ -2115,13 +2197,6 @@
       if (content !== null) {
         return decodeURIComponent(content);
       }
-      
-      var queryMode = getQueryParam("mode");
-      var modes = {
-        text: new ace.mode.Text(),
-        xml: new ace.mode.Xml(),
-        javascript: new ace.mode.JavaScript()
-      };
 
       // 尝试从content参数获取（不同的编码方式）
       content = getQueryParam("content");
@@ -2213,7 +2288,21 @@
     // 文档数据
     var doc = new ace.TextDocument(getEditorContentFromURL());
     // 显示文本的区域
-    var editor = new ace.Editor(new ace.VirtualRenderer(container), doc, new ace.mode.JavaScript());
+
+
+
+    var queryMode = getQueryParam("mode");
+    var mode = new ace.mode.Text();
+    if (queryMode !== null) {
+
+      var modes = {
+        text: new ace.mode.Text(),
+        xml: new ace.mode.Xml(),
+        javascript: new ace.mode.JavaScript()
+      };
+      mode = modes[queryMode] || modes.text
+    }
+    var editor = new ace.Editor(new ace.VirtualRenderer(container), doc, mode);
     // 让编辑器全屏
     window.onresize = function () {
       console && console.log("resize");
